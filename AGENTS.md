@@ -53,7 +53,8 @@ mi-portafolio/
     ├── data/
     │   ├── projects.js           # 7 proyectos con datos reales
     │   ├── experience.js         # 2 roles de experiencia laboral
-    │   ├── lab.js                # Demos del Lab (usado por Lab.jsx y Home.jsx)
+    │   ├── lab.js                # Demos del Lab (usado por Lab.jsx y el Inicio)
+    │   ├── home.js               # Textos y datos del Inicio (cifras derivadas, nodos del grafo, ciclo de trabajo)
     │   └── synctuneCatalog.js    # Catálogo de ejemplo + títulos para la demo de SyncTune
     ├── i18n/                     # Idioma ES/EN: LanguageProvider, useLang, tr(), useDocumentMeta
     ├── lib/
@@ -66,6 +67,8 @@ mi-portafolio/
     │   ├── theme.js / useTheme.js # Tema oscuro/papel (data-theme en <html>, localStorage `theme`)
     │   ├── quotes.js / consoleEgg.js  # Easter eggs
     ├── components/
+    │   ├── home/                 # Secciones del Inicio: Hero + HeroGraph, StatsBand, TechMarquee, FeatureProjects + maquetas,
+    │   │                         # WorkCycle, SkillGrid, LabBento + SortBars, ContactCta, Reveal
     │   ├── Navbar.jsx            # Navbar fijo con scroll detection + hamburger mobile
     │   ├── Footer.jsx            # Footer con año dinámico + links + redes sociales
     │   ├── ErrorBoundary.jsx     # Error Boundary (class component) con fallback UI
@@ -77,7 +80,7 @@ mi-portafolio/
     │   ├── PaperSection.jsx      # Dato curioso "Programo en papel" con botón que alterna el modo papel
     │   └── useScrollToTop.js     # Custom hook: scroll to top al cambiar de ruta
     └── pages/
-        ├── Home.jsx              # Hero + Skills Técnicas + Soft Skills + CV download
+        ├── Home.jsx              # Compone las secciones de components/home/ y PaperSection
         ├── Projects.jsx          # Grid de 7 proyectos con animaciones stagger
         ├── Experience.jsx        # Timeline de experiencia laboral (docencia y tutoría)
         ├── Lab.jsx               # Índice de demos interactivas (datos en src/data/lab.js)
@@ -157,6 +160,7 @@ src/main.jsx
 12. **Imports**: Limpiar imports no utilizados antes de commitear.
 
 - **Idioma**: `src/i18n/LanguageProvider.jsx` guarda la elección en `localStorage` (`lang`); sin elección usa el idioma del navegador (`es*` → español, otro → inglés). Los class components (ErrorBoundary) leen `document.documentElement.lang`.
+- **Inicio**: las secciones viven en `src/components/home/` y sus textos en `src/data/home.js`. Las cifras se calculan desde los datos (no escribir números a mano). Las maquetas de proyectos son ilustraciones (`aria-hidden`). Las animaciones CSS están en `index.css` (clases `graph-flow`, `loop-run`, `marquee-track`, etc.) con su regla de `prefers-reduced-motion`. La guía visual aprobada está en `design-system/`.
 - **Modo papel**: `html[data-theme="paper"]` en `index.css` redefine las variables de Tailwind (`--color-stone-*`, `--color-white`); por eso los componentes usan siempre las clases `stone-*`/`white` y NO colores hex sueltos (salvo la hoja de PaperSection y la terminal, que son fijas a propósito). Los colores de estado (green/red/amber 300-400) se oscurecen en ese bloque; si se usa otro color de acento sobre fondo claro, agregarlo ahí. La fuente Caveat se carga bajo demanda (`loadHandFont`).
 - **Terminal**: nuevos comandos van en el `switch` de `HiddenTerminal.jsx` y en `COMMANDS` (autocompletar); todo texto en el diccionario `TEXT` ES/EN.
 - **Filtro de proyectos**: chips por tecnología en `Projects.jsx` (lista `FILTERS`); el estado vive en la página, no en la URL.

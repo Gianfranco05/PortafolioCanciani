@@ -821,6 +821,23 @@ Cambios que hacen que el sitio sea publicable.
 
 **Archivos afectados**: `src/App.jsx`, `src/components/Navbar.jsx`, `src/components/Footer.jsx`, `public/sitemap.xml`, `index.html`, `README.md`, `AGENTS.md`
 
+## ✅ Fase 14: Rediseño del Inicio
+
+### 14.1 rediseno-inicio ✅
+
+Estructura tipo landing técnica (referencia de estructura y movimiento: arize.com/phoenix, sin usar sus activos ni textos). Change de OpenSpec `openspec/changes/rediseno-inicio/`, con guía de estilo en `design-system/` y boceto aprobados antes de programar.
+
+- [x] Hero en dos columnas: presentación, botones, redes y bloque terminal; grafo animado de tecnologías con la foto (efecto moneda) en el centro
+- [x] Cifras calculadas desde los datos y franja de tecnologías en movimiento
+- [x] FaceTrack, SyncTune y SIEM destacados con maquetas ilustrativas (los puntajes de SyncTune salen del matcher real)
+- [x] Ciclo "Cómo trabajo", especialidades y skills en celdas, demos del Lab en mosaico y cierre de contacto
+- [x] ES/EN, modo papel y movimiento reducido; sin dependencias nuevas
+- [x] Chunk de Inicio: 5.87 → 14.47 kB gzip
+
+**Archivos**: nuevos `src/components/home/` y `src/data/home.js`; modificados `Home.jsx`, `PaperSection.jsx`, `index.css`.
+
+---
+
 ## Dependencias
 
 ```

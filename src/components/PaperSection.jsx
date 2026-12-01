@@ -29,15 +29,15 @@ export default function PaperSection() {
     : { initial: { opacity: 0, y: 28 }, whileInView: { opacity: 1, y: 0 } };
 
   return (
-    <motion.div {...fade} viewport={{ once: true }} transition={{ duration: 0.7, ease: EASE }} className="mt-32 max-w-2xl mx-auto text-center">
-      <span className="block w-fit mx-auto py-1 px-3 rounded-full bg-white/5 text-stone-300 text-xs font-semibold tracking-wider uppercase mb-6 border border-white/15">
+    <motion.div {...fade} viewport={{ once: true }} transition={{ duration: 0.7, ease: EASE }} className="mt-16 sm:mt-24 max-w-2xl mx-auto text-center">
+      <span className="block w-fit mx-auto py-1.5 px-3 rounded border border-stone-700 text-stone-200 text-xs font-semibold tracking-wider uppercase mb-6">
         ✎ {t.badge}
       </span>
       <button
         type="button"
         onClick={toggleTheme}
         aria-pressed={paper}
-        className="inline-flex items-center gap-2 text-sm font-semibold bg-stone-100 hover:bg-white text-stone-950 px-5 py-2.5 rounded-lg transition-colors"
+        className="inline-flex items-center gap-2 text-sm font-semibold bg-stone-100 hover:bg-white text-stone-950 px-5 py-3 rounded transition-colors"
       >
         {paper ? <HiOutlineMoon /> : <HiOutlineDocumentText />}
         {paper ? t.toDark : t.toPaper}

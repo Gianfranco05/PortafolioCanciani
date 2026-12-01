@@ -44,7 +44,7 @@ npm run lint     # ESLint
 
 | Ruta | Página | Descripción |
 |---|---|---|
-| `/` | Home | Presentación, acceso al Lab, especialidades y skills, descarga del CV |
+| `/` | Home | Presentación con grafo de tecnologías, cifras, proyectos destacados, forma de trabajo, skills, demos del Lab, CV y contacto |
 | `/projects` | Projects | 7 proyectos con stack, repos y demos |
 | `/experience` | Experience | Experiencia laboral (docencia y tutoría) |
 | `/lab` | Lab | Índice de demos interactivas |

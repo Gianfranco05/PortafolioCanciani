@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía de estilo — Portafolio</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="stylesheet" href="tokens.css">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font-sans); line-height: 1.6;
+    background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: var(--grid-size) var(--grid-size); }
+  :root[data-theme="paper"] body { background-image: linear-gradient(var(--grid-line) 1px, transparent 1px); }
+  main { max-width: 1100px; margin: 0 auto; padding: var(--space-8) var(--space-4) var(--space-24); }
+  section { margin-top: var(--space-12); }
+  .eyebrow { font-size: var(--text-eyebrow); letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted); margin-bottom: var(--space-3); }
+  h1, h2, h3 { font-family: var(--font-display); color: var(--text-strong); line-height: 1.15; }
+  h1 { font-size: var(--text-display); font-weight: var(--display-weight); letter-spacing: -.02em; }
+  h2 { font-size: var(--text-h2); font-weight: var(--display-weight); }
+  h3 { font-size: var(--text-h3); font-weight: 600; }
+  p.muted { color: var(--text-muted); max-width: 60ch; }
+  header { display: flex; align-items: center; gap: var(--space-4); }
+  header img { width: 40px; height: 40px; }
+  .row { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; }
+  .swatch { width: 88px; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; font: var(--text-eyebrow) var(--font-mono); }
+  .swatch i { display: block; height: 48px; }
+  .swatch span { display: block; padding: var(--space-1) var(--space-2); color: var(--text-muted); }
+  .btn { font: 600 var(--text-small) var(--font-sans); padding: .75rem 1.25rem; border-radius: var(--radius-sm); border: 1px solid var(--stone-600); background: transparent; color: var(--text-strong); cursor: pointer; transition: background var(--dur-fast), border-color var(--dur-fast); }
+  .btn:hover, .btn.is-hover { border-color: var(--stone-300); }
+  .btn-primary { background: var(--stone-100); border-color: var(--stone-100); color: var(--stone-950); }
+  .btn-primary:hover { background: var(--white); border-color: var(--white); }
+  .btn:focus-visible, .btn.is-focus, .cell:focus-visible { outline: none; box-shadow: var(--focus); }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .chip { font: var(--text-eyebrow) var(--font-mono); padding: .3rem .65rem; border: 1px solid var(--line); border-radius: var(--radius-sm); color: var(--text-muted); background: var(--surface); white-space: nowrap; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-6); }
+  .stat b { display: block; font: 300 3.5rem/1 var(--font-sans); color: var(--text-strong); font-variant-numeric: tabular-nums; }
+  .stat span { color: var(--text-muted); font-size: var(--text-small); }
+  .cells { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  .cell { background: var(--surface); padding: var(--space-6); text-decoration: none; color: inherit; transition: background var(--dur-fast); }
+  a.cell:hover { background: var(--surface-raised); }
+  .cell p { color: var(--text-muted); font-size: var(--text-small); margin-top: var(--space-2); }
+  .terminal { border: 1px solid var(--line); border-radius: var(--radius-md); background: #0a0e0b; color: #9be7a8; font: var(--text-small) var(--font-mono); max-width: 420px; }
+  .terminal header { padding: var(--space-2) var(--space-3); border-bottom: 1px solid #1f3d27; color: #5f8f6a; }
+  .terminal pre { padding: var(--space-3); }
+  .graph { position: relative; height: 240px; border: 1px solid var(--line); background: var(--surface); overflow: hidden; }
+  .graph svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .graph path { fill: none; stroke: var(--stone-700); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .graph path.flow { stroke: var(--stone-300); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 28 292; animation: flow var(--dur-flow) linear infinite; }
+  @keyframes flow { from { stroke-dashoffset: 320; } to { stroke-dashoffset: 0; } }
+  h1 + h2, h2 + h3 { margin-top: var(--space-4); }
+  h3 + p { margin-top: var(--space-2); }
+  header h3 + p { margin-top: 0; }
+  .node { position: absolute; transform: translate(-50%, -50%); background: var(--surface-raised); border: 1px solid var(--stone-700); border-radius: var(--radius-md); padding: .5rem .8rem; font: var(--text-eyebrow) var(--font-mono); box-shadow: var(--shadow-node); white-space: nowrap; }
+  .node img { display: block; width: 72px; height: 72px; border-radius: var(--radius-pill); object-fit: cover; }
+  .marquee { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+  .marquee div { display: flex; gap: var(--space-3); width: max-content; animation: marquee var(--dur-marquee) linear infinite; }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+  .mock { border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); max-width: 520px; }
+  .mock header { padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--line); font-size: var(--text-small); justify-content: space-between; }
+  .mock ul { list-style: none; padding: var(--space-3) var(--space-4); }
+  .mock li { display: flex; justify-content: space-between; padding: var(--space-2) 0; font-size: var(--text-small); }
+  .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+</style>
+</head>
+<body>
+<main>
+  <header><img src="assets/logo.svg" alt="Logo GC"><div><h3 data-brand-name></h3><p class="muted">Guía de estilo · revisión 1</p></div></header>
+
+  <section>
+    <p class="eyebrow">Tipografía</p>
+    <h1>Hola, soy Gianfranco</h1>
+    <h2>Proyectos destacados</h2>
+    <h3>Título de celda</h3>
+    <p class="muted">Texto de cuerpo: claro, en primera persona y sin jerga. Los títulos grandes son livianos; los pequeños, seminegrita.</p>
+  </section>
+
+  <section>
+    <p class="eyebrow">Color</p>
+    <div class="row">
+      <div class="swatch"><i style="background:var(--stone-950)"></i><span>950</span></div>
+      <div class="swatch"><i style="background:var(--stone-900)"></i><span>900</span></div>
+      <div class="swatch"><i style="background:var(--stone-800)"></i><span>800</span></div>
+      <div class="swatch"><i style="background:var(--stone-700)"></i><span>700</span></div>
+      <div class="swatch"><i style="background:var(--stone-500)"></i><span>500</span></div>
+      <div class="swatch"><i style="background:var(--stone-400)"></i><span>400</span></div>
+      <div class="swatch"><i style="background:var(--stone-100)"></i><span>100</span></div>
+      <div class="swatch"><i style="background:var(--ok)"></i><span>ok</span></div>
+      <div class="swatch"><i style="background:var(--warn)"></i><span>aviso</span></div>
+      <div class="swatch"><i style="background:var(--bad)"></i><span>error</span></div>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">Botones · normal, hover, foco, deshabilitado</p>
+    <div class="row">
+      <button class="btn btn-primary">Explorar Proyectos</button>
+      <button class="btn">Descargar CV</button>
+      <button class="btn is-hover">Hover</button>
+      <button class="btn is-focus">Foco</button>
+      <button class="btn" disabled>Deshabilitado</button>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">Grafo animado</p>
+    <div class="graph" aria-hidden="true">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+        <path d="M15 20 H35 V50 H50"/><path d="M85 20 H65 V50 H50"/><path d="M15 80 H35 V50 H50"/><path d="M85 80 H65 V50 H50"/>
+        <path class="flow" d="M15 20 H35 V50 H50"/><path class="flow" d="M85 80 H65 V50 H50" style="animation-delay:-1.2s"/>
+      </svg>
+      <span class="node" style="left:15%;top:20%">Python</span><span class="node" style="left:85%;top:20%">Java</span>
+      <span class="node" style="left:15%;top:80%">React</span><span class="node" style="left:85%;top:80%">Expo</span>
+      <span class="node" style="left:50%;top:50%"><img src="assets/foto-perfil.jpg" alt=""></span>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">Cifras</p>
+    <div class="stats">
+      <div class="stat"><b>7</b><span>proyectos</span></div>
+      <div class="stat"><b>4</b><span>demos para probar</span></div>
+      <div class="stat"><b>2</b><span>instituciones donde enseño</span></div>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">Franja de tecnologías</p>
+    <div class="marquee" aria-hidden="true"><div>
+      <span class="chip">Python</span><span class="chip">FastAPI</span><span class="chip">Java</span><span class="chip">Spring Boot</span><span class="chip">React</span><span class="chip">React Native</span><span class="chip">Expo</span><span class="chip">TypeScript</span><span class="chip">PostgreSQL</span><span class="chip">Docker</span>
+      <span class="chip">Python</span><span class="chip">FastAPI</span><span class="chip">Java</span><span class="chip">Spring Boot</span><span class="chip">React</span><span class="chip">React Native</span><span class="chip">Expo</span><span class="chip">TypeScript</span><span class="chip">PostgreSQL</span><span class="chip">Docker</span>
+    </div></div>
+  </section>
+
+  <section>
+    <p class="eyebrow">Celdas unidas</p>
+    <div class="cells">
+      <a class="cell" href="#"><h3>Desarrollo Fullstack</h3><p>APIs con FastAPI y Spring Boot; interfaces con React.</p></a>
+      <a class="cell" href="#"><h3>Apps Mobile</h3><p>Android con React Native y Expo.</p></a>
+      <a class="cell" href="#"><h3>Bases de Datos</h3><p>PostgreSQL, MySQL y Docker.</p></a>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">Maqueta de proyecto (ilustración)</p>
+    <div class="mock">
+      <header><span>SyncTune</span><span class="chip">ilustración</span></header>
+      <ul>
+        <li><span>Canción de ejemplo A</span><span class="ok">alta · 96</span></li>
+        <li><span>Canción de ejemplo B</span><span class="warn">media · 71</span></li>
+        <li><span>Canción de ejemplo C</span><span class="bad">baja · 38</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">Bloque terminal (fijo en ambos temas)</p>
+    <div class="terminal"><header>gc — bash</header><pre>$ whoami
+Gianfranco Canciani
+$ help ▍</pre></div>
+  </section>
+</main>
+<script src="brand.js"></script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+/* Tokens del portafolio. Los nombres de color replican la escala stone de Tailwind que usa el sitio. */
+:root {
+  color-scheme: dark;
+  --white: #ffffff;
+  --stone-50: #fafaf9;
+  --stone-100: #f5f5f4;
+  --stone-200: #e7e5e4;
+  --stone-300: #d6d3d1;
+  --stone-400: #a8a29e;
+  --stone-500: #79716b;
+  --stone-600: #57534e;
+  --stone-700: #44403c;
+  --stone-800: #292524;
+  --stone-900: #1c1917;
+  --stone-950: #0c0a09;
+  --ok: #4ade80;
+  --warn: #fbbf24;
+  --bad: #f87171;
+
+  --bg: var(--stone-950);
+  --surface: var(--stone-900);
+  --surface-raised: var(--stone-800);
+  --line: color-mix(in srgb, var(--stone-700) 70%, transparent);
+  --text: var(--stone-200);
+  --text-strong: var(--white);
+  --text-muted: var(--stone-400);
+  --text-faint: var(--stone-500);
+
+  --font-sans: "Inter", system-ui, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+  --font-hand: "Caveat", "Segoe Print", cursive;
+  --font-display: var(--font-sans);
+  --display-weight: 300;
+
+  --text-display: clamp(2.5rem, 6vw, 4.5rem);
+  --text-h2: clamp(1.875rem, 4vw, 3rem);
+  --text-h3: 1.25rem;
+  --text-body: 1rem;
+  --text-small: 0.875rem;
+  --text-eyebrow: 0.75rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-24: 6rem;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-pill: 999px;
+
+  --shadow-node: 0 12px 30px -12px rgb(0 0 0 / 0.7);
+  --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--stone-200);
+
+  --grid-line: rgb(255 255 255 / 0.04);
+  --grid-size: 48px;
+
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 150ms;
+  --dur-enter: 700ms;
+  --dur-flow: 2.4s;
+  --dur-marquee: 40s;
+}
+
+:root[data-theme="paper"] {
+  color-scheme: light;
+  --white: #1c160c;
+  --stone-50: #17120a;
+  --stone-100: #241d12;
+  --stone-200: #342b1d;
+  --stone-300: #4b402d;
+  --stone-400: #6a5c43;
+  --stone-500: #75654a;
+  --stone-600: #b3a27d;
+  --stone-700: #d8c9a3;
+  --stone-800: #eadfc0;
+  --stone-900: #f3ead2;
+  --stone-950: #fbf6e9;
+  --ok: #15803d;
+  --warn: #b45309;
+  --bad: #b91c1c;
+  --bg: var(--stone-900);
+  --surface: var(--stone-950);
+  --surface-raised: var(--stone-800);
+  --line: var(--stone-700);
+  --font-display: var(--font-hand);
+  --display-weight: 700;
+  --grid-line: rgb(70 110 170 / 0.14);
+  --grid-size: 32px;
+  --shadow-node: 0 10px 24px -14px rgb(60 45 15 / 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-enter: 0ms;
+    --dur-flow: 0ms;
+    --dur-marquee: 0ms;
+  }
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

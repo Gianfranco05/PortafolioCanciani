@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto — Inicio</title>
+<link rel="icon" href="../../../../design-system/assets/logo.svg">
+<link rel="stylesheet" href="../../../../design-system/tokens.css">
+<link rel="stylesheet" href="home.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 6 2 12l6 6M16 6l6 6-6 6"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.700 3.600 3 8 3s8-1.300 8-3V5M4 12c0 1.700 3.600 3 8 3s8-1.300 8-3"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="1"/><rect x="3" y="14" width="18" height="7" rx="1"/><path d="M7 6.500h.01M7 17.500h.01"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.500"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M16 5a3.500 3.500 0 0 1 0 6.500M18 14c2.500.600 4 2.600 4 6"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.700V16h8v-1.300A7 7 0 0 0 12 2z"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M3 17 9 11l4 4 8-9M15 6h6v6"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 4h16v12H9l-5 4z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4h7v16H4zM13 4h7v16h-7z"/></symbol>
+</svg>
+
+<nav class="nav">
+  <div class="wrap">
+    <strong class="logo">GC<span>.</span></strong>
+    <div class="links"><a class="on" href="#">Inicio</a><a href="#">Proyectos</a><a href="#">Experiencia</a><a href="#">Lab</a><a href="#">Contacto</a></div>
+    <div class="tools"><span class="lang"><b>ES</b><i>EN</i></span><button class="icon-btn" data-paper aria-label="Activar modo papel">✎</button><span class="burger" aria-hidden="true">≡</span></div>
+  </div>
+</nav>
+
+<main>
+  <!-- 1. Hero -->
+  <header class="wrap hero">
+    <div class="hero-text reveal">
+      <span class="badge">Desarrollador de Software · Docente</span>
+      <h1>Hola, soy <em>Gianfranco</em></h1>
+      <p>Soy desarrollador backend en Mendoza, Argentina. Construyo APIs y aplicaciones web con Python (FastAPI), Java (Spring Boot) y React, además de apps mobile con React Native y Expo, y enseño programación en la UTN y en el Instituto Celsius. Me gusta resolver problemas reales con código claro: desde reconocer rostros en vivo hasta detectar ataques en logs con machine learning.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#">Explorar Proyectos <span aria-hidden="true">→</span></a>
+        <a class="btn" href="#">↓ Descargar CV</a>
+        <span class="socials"><a class="btn sq" href="#" aria-label="GitHub">GH</a><a class="btn sq" href="#" aria-label="LinkedIn">in</a><a class="btn sq" href="#" aria-label="Instagram">IG</a></span>
+      </div>
+    </div>
+
+    <div class="hero-graph reveal">
+      <div class="graph">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <g class="base">
+            <path d="M15 14H32V50H50"/><path d="M15 38H32V50H50"/><path d="M15 62H32V50H50"/><path d="M15 86H32V50H50"/>
+            <path d="M85 14H68V50H50"/><path d="M85 38H68V50H50"/><path d="M85 62H68V50H50"/><path d="M85 86H68V50H50"/>
+            <path d="M50 7V50"/><path d="M50 93V50"/>
+          </g>
+          <g class="flow">
+            <path d="M15 14H32V50H50"/><path style="animation-delay:-1.9s" d="M15 62H32V50H50"/>
+            <path style="animation-delay:-.7s" d="M85 38H68V50H50"/><path style="animation-delay:-1.4s" d="M85 86H68V50H50"/>
+            <path style="animation-delay:-1.1s" d="M50 7V50"/><path style="animation-delay:-.3s" d="M50 93V50"/>
+          </g>
+        </svg>
+        <span class="node" style="left:15%;top:14%">Python</span><span class="node" style="left:15%;top:38%">Java</span>
+        <span class="node" style="left:15%;top:62%">PostgreSQL</span><span class="node" style="left:15%;top:86%">Docker</span>
+        <span class="node" style="left:85%;top:14%">FastAPI</span><span class="node" style="left:85%;top:38%">Spring Boot</span>
+        <span class="node" style="left:85%;top:62%">React</span><span class="node" style="left:85%;top:86%">React Native</span>
+        <span class="node" style="left:50%;top:7%">Expo</span><span class="node" style="left:50%;top:93%">TypeScript</span>
+        <button class="coin" aria-label="Tocá la foto — tiene una sorpresa">
+          <span class="coin-inner">
+            <img src="../../../../design-system/assets/foto-perfil.jpg" alt="Gianfranco Canciani">
+            <span class="coin-back"><small>GIANFRANCO</small><b>GC</b><small>FULL STACK DEV</small></span>
+          </span>
+        </button>
+      </div>
+      <p class="hint">🪙 tocá la foto</p>
+    </div>
+
+    <div class="terminal reveal">
+      <div class="term-head"><span>gc — terminal</span><a href="#">abrir terminal →</a></div>
+<pre><span class="p">$</span> whoami
+Desarrollador backend y docente de programación.
+<span class="p">$</span> stack
+Python (FastAPI) · Java (Spring Boot) · React · TypeScript
+<span class="p">$</span> help<span class="cursor">▍</span></pre>
+    </div>
+  </header>
+
+  <!-- 2. Cifras -->
+  <section class="band">
+    <div class="wrap stats">
+      <div class="stat reveal"><b data-count="7">7</b><span>proyectos</span></div>
+      <div class="stat reveal"><b data-count="4">4</b><span>demos para probar en vivo</span></div>
+      <div class="stat reveal"><b data-count="19">19</b><span>tecnologías y herramientas</span></div>
+      <div class="stat reveal"><b data-count="2">2</b><span>instituciones donde enseño</span></div>
+    </div>
+  </section>
+
+  <!-- 3. Franja de tecnologías -->
+  <section class="marquees" aria-hidden="true">
+    <div class="marquee"><div class="track" data-repeat><span class="chip">Python</span><span class="chip">Java</span><span class="chip">TypeScript</span><span class="chip">JavaScript</span><span class="chip">FastAPI</span><span class="chip">Spring Boot</span><span class="chip">JPA / Hibernate</span><span class="chip">React</span><span class="chip">React Native</span><span class="chip">Expo</span></div></div>
+    <div class="marquee rev"><div class="track" data-repeat><span class="chip">Tailwind CSS</span><span class="chip">HTML/CSS</span><span class="chip">MySQL</span><span class="chip">PostgreSQL</span><span class="chip">Elasticsearch</span><span class="chip">Docker</span><span class="chip">Git</span><span class="chip">n8n</span><span class="chip">Grafana</span></div></div>
+  </section>
+
+  <!-- 4. Proyectos destacados -->
+  <section class="wrap section">
+    <article class="feature reveal">
+      <div class="feature-text">
+        <p class="eyebrow">Visión artificial en vivo</p>
+        <h2>FaceTrack — Reconocimiento Facial</h2>
+        <p>Reconoce personas registradas en tiempo real, gestiona sus datos faciales y registra asistencia de entrada y salida. API en FastAPI con PostgreSQL y dashboard en React + TypeScript.</p>
+        <p class="chips"><span class="chip">Python</span><span class="chip">FastAPI</span><span class="chip">OpenCV</span><span class="chip">MediaPipe</span><span class="chip">PostgreSQL</span><span class="chip">React</span></p>
+        <div class="actions"><a class="btn btn-primary" href="#">Probar demo →</a><a class="btn" href="#">Ver código</a></div>
+      </div>
+      <figure class="mock" aria-label="Ilustración de FaceTrack">
+        <figcaption><span>Cámara en vivo</span><span class="chip">ilustración</span></figcaption>
+        <div class="cam">
+          <svg id="mesh" viewBox="0 0 200 150" aria-hidden="true"></svg>
+          <span class="scan"></span>
+          <span class="tag">persona registrada</span>
+        </div>
+        <ul>
+          <li><span>Parpadeo (liveness)</span><span class="ok">detectado</span></li>
+          <li><span>Asistencia · entrada</span><span>09:02</span></li>
+        </ul>
+      </figure>
+    </article>
+
+    <article class="feature flip reveal">
+      <div class="feature-text">
+        <p class="eyebrow">Matching YouTube → Spotify</p>
+        <h2>SyncTune — YouTube ⇄ Spotify</h2>
+        <p>Importás una canción o una playlist entera de YouTube a Spotify, con coincidencias puntuadas por confianza, detección de duplicados y confirmación antes de tocar nada.</p>
+        <p class="chips"><span class="chip">FastAPI</span><span class="chip">React</span><span class="chip">TypeScript</span><span class="chip">PostgreSQL</span><span class="chip">OAuth 2.0</span><span class="chip">Docker</span></p>
+        <div class="actions"><a class="btn btn-primary" href="#">Probar demo →</a><a class="btn" href="#">Ver código</a></div>
+      </div>
+      <figure class="mock" aria-label="Ilustración de SyncTune">
+        <figcaption><span>Buscar coincidencia</span><span class="chip">ilustración</span></figcaption>
+        <div class="field">Soda Stereo - De Música Ligera (En Vivo) [HD]</div>
+        <div class="field soft">limpio → Soda Stereo - De Música Ligera (En Vivo)</div>
+        <ul class="matches">
+          <li><span>De Música Ligera - En Vivo</span><span class="ok">alta · 96,3</span><i style="--w:96.3%" class="ok"></i></li>
+          <li><span>De Música Ligera</span><span class="warn">media · 75,5</span><i style="--w:75.5%" class="warn"></i></li>
+          <li><span>Persiana Americana</span><span class="bad">baja · 57,7</span><i style="--w:57.7%" class="bad"></i></li>
+        </ul>
+      </figure>
+    </article>
+
+    <article class="feature reveal">
+      <div class="feature-text">
+        <p class="eyebrow">Detección de anomalías en logs</p>
+        <h2>SIEM Inteligente con Machine Learning</h2>
+        <p>Mi proyecto de tesis: detecta anomalías en logs de seguridad con machine learning, orquesta flujos con n8n y monitorea en dashboards de Grafana.</p>
+        <p class="chips"><span class="chip">Python</span><span class="chip">Machine Learning</span><span class="chip">n8n</span><span class="chip">Elasticsearch</span><span class="chip">PostgreSQL</span><span class="chip">Grafana</span></p>
+        <div class="actions"><a class="btn btn-primary" href="#">Probar demo →</a><a class="btn" href="#">Ver código</a></div>
+      </div>
+      <figure class="mock" aria-label="Ilustración del SIEM">
+        <figcaption><span>Ventana de eventos</span><span class="chip">ilustración</span></figcaption>
+        <div class="bars" id="bars" aria-hidden="true"></div>
+<pre class="logs">Accepted password for operador from 192.168.1.24
+<span class="bad">Failed password for root from 203.0.113.47</span>
+CRON: (root) CMD (/usr/local/bin/backup.sh)</pre>
+        <ul>
+          <li><span>RU-1 · Fuerza bruta SSH</span><span class="bad">alerta</span></li>
+          <li><span>RU-6 · Movimiento lateral</span><span class="bad">alerta</span></li>
+        </ul>
+      </figure>
+    </article>
+    <p class="center reveal"><a class="more" href="#">Ver los 7 proyectos →</a></p>
+  </section>
+
+  <!-- 5. Cómo trabajo -->
+  <section class="wrap section center">
+    <p class="eyebrow reveal">Método</p>
+    <h2 class="reveal">Cómo trabajo</h2>
+    <p class="lead reveal">Un ciclo corto y ordenado, para que cada proyecto crezca sin romperse.</p>
+    <div class="loop reveal" aria-hidden="true">
+      <svg viewBox="0 0 600 220">
+        <path class="base" d="M300 110C380 20 540 20 540 110C540 200 380 200 300 110C220 20 60 20 60 110C60 200 220 200 300 110Z"/>
+        <path class="run" pathLength="1000" d="M300 110C380 20 540 20 540 110C540 200 380 200 300 110C220 20 60 20 60 110C60 200 220 200 300 110Z"/>
+      </svg>
+      <span class="node" style="left:25%;top:19.3%"><b>1</b> Entender</span>
+      <span class="node" style="left:25%;top:80.7%"><b>2</b> Especificar</span>
+      <span class="node" style="left:50%;top:50%"><b>3</b> Construir</span>
+      <span class="node" style="left:75%;top:19.3%"><b>4</b> Probar</span>
+      <span class="node" style="left:75%;top:80.7%"><b>5</b> Desplegar</span>
+    </div>
+    <ol class="cells five">
+      <li class="cell reveal"><h3>1 · Entender</h3><p>Arranco por el problema real y por quién lo tiene.</p></li>
+      <li class="cell reveal"><h3>2 · Especificar</h3><p>Defino qué tiene que hacer cada parte antes de escribir código (Spec-Driven Development).</p></li>
+      <li class="cell reveal"><h3>3 · Construir</h3><p>APIs en FastAPI o Spring Boot, interfaces en React y apps con React Native.</p></li>
+      <li class="cell reveal"><h3>4 · Probar</h3><p>Verifico que haga lo acordado, con tests como los de pytest y Vitest en SyncTune.</p></li>
+      <li class="cell reveal"><h3>5 · Desplegar</h3><p>Versiono con Git y publico, en contenedores Docker cuando corresponde.</p></li>
+    </ol>
+  </section>
+
+  <!-- 6. Especialidades y skills -->
+  <section class="wrap section">
+    <h2 class="reveal">Especialidades Técnicas</h2>
+    <div class="cells two">
+      <div class="cell big reveal"><svg class="ico"><use href="#i-code"/></svg><h3>Desarrollo Fullstack</h3><p>Aplicaciones web con React y TypeScript en el frontend, y APIs con Python (FastAPI) y Java (Spring Boot) en el backend. Defino qué tiene que hacer cada parte antes de escribir código, para que el proyecto crezca ordenado.</p></div>
+      <div class="cell big reveal"><svg class="ico"><use href="#i-phone"/></svg><h3>Apps Mobile</h3><p>Aplicaciones para Android con React Native y Expo, conectadas a APIs propias en FastAPI y desarrolladas en TypeScript.</p></div>
+      <div class="cell big reveal"><svg class="ico"><use href="#i-db"/></svg><h3>Bases de Datos &amp; DevOps</h3><p>Modelado y administración de bases de datos relacionales con MySQL y PostgreSQL. Control de versiones con Git y despliegues containerizados con Docker.</p></div>
+      <div class="cell big reveal"><svg class="ico"><use href="#i-server"/></svg><h3>Automatización &amp; Sistemas</h3><p>Automatización de flujos de trabajo con n8n, sistemas de monitoreo SIEM, y scripting en Python para tareas de integración y análisis de datos.</p></div>
+    </div>
+
+    <h2 class="sub reveal">Skills &amp; Competencias</h2>
+    <p class="eyebrow reveal">Skills Técnicas</p>
+    <div class="cells three">
+      <div class="cell reveal"><h4><svg class="ico"><use href="#i-code"/></svg>Lenguajes</h4><p class="chips"><span class="chip">Python</span><span class="chip">Java</span><span class="chip">TypeScript</span><span class="chip">JavaScript</span></p></div>
+      <div class="cell reveal"><h4><svg class="ico"><use href="#i-server"/></svg>Backend</h4><p class="chips"><span class="chip">FastAPI</span><span class="chip">Spring Boot</span><span class="chip">JPA / Hibernate</span></p></div>
+      <div class="cell reveal"><h4><svg class="ico"><use href="#i-phone"/></svg>Frontend &amp; Mobile</h4><p class="chips"><span class="chip">React</span><span class="chip">React Native</span><span class="chip">Expo</span><span class="chip">Tailwind CSS</span><span class="chip">HTML/CSS</span></p></div>
+      <div class="cell reveal"><h4><svg class="ico"><use href="#i-db"/></svg>Bases de Datos</h4><p class="chips"><span class="chip">MySQL</span><span class="chip">PostgreSQL</span><span class="chip">Elasticsearch</span></p></div>
+      <div class="cell reveal"><h4><svg class="ico"><use href="#i-up"/></svg>Herramientas &amp; DevOps</h4><p class="chips"><span class="chip">Docker</span><span class="chip">Git</span><span class="chip">n8n</span><span class="chip">Grafana</span></p></div>
+      <div class="cell reveal"><h4><svg class="ico"><use href="#i-book"/></svg>Metodologías</h4><p class="chips"><span class="chip">Spec-Driven Development</span><span class="chip">Ágil / Scrum</span></p></div>
+    </div>
+
+    <p class="eyebrow gap reveal">Soft Skills</p>
+    <div class="cells four">
+      <div class="cell reveal"><svg class="ico"><use href="#i-users"/></svg><h4>Trabajo en Equipo</h4><p>Colaboración fluida en equipos multidisciplinarios, aportando y aprendiendo de cada miembro.</p></div>
+      <div class="cell reveal"><svg class="ico"><use href="#i-bulb"/></svg><h4>Resolución de Problemas</h4><p>Enfoque analítico para descomponer problemas complejos en soluciones simples y efectivas.</p></div>
+      <div class="cell reveal"><svg class="ico"><use href="#i-up"/></svg><h4>Aprendizaje Continuo</h4><p>Actualización constante en nuevas tecnologías y metodologías para estar siempre a la vanguardia.</p></div>
+      <div class="cell reveal"><svg class="ico"><use href="#i-chat"/></svg><h4>Comunicación Efectiva</h4><p>Como docente, explico conceptos técnicos de forma clara y adaptada a quien escucha: estudiantes, colegas o stakeholders.</p></div>
+    </div>
+  </section>
+
+  <!-- 7. Lab -->
+  <section class="wrap section">
+    <div class="center">
+      <p class="eyebrow reveal">Lab</p>
+      <h2 class="reveal">Probá mis proyectos en vivo</h2>
+      <p class="lead reveal">No solo capturas: tres de mis proyectos tienen una demo que corre directo en tu navegador, y hay un visualizador de algoritmos.</p>
+    </div>
+    <div class="cells bento">
+      <a class="cell wide reveal" href="#"><p class="eyebrow">Visión artificial en vivo</p><h3>FaceTrack</h3><div class="art dots"></div><span class="go">Probar demo →</span></a>
+      <a class="cell reveal" href="#"><p class="eyebrow">Matching YouTube → Spotify</p><h3>SyncTune</h3><div class="art wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="go">Probar demo →</span></a>
+      <a class="cell reveal" href="#"><p class="eyebrow">Detección de anomalías en logs</p><h3>SIEM Inteligente</h3><div class="art radar"></div><span class="go">Probar demo →</span></a>
+      <a class="cell wide reveal" href="#"><p class="eyebrow">Ordenar y buscar, paso a paso</p><h3>Visualizador de algoritmos</h3><div class="art sort" id="sort"></div><span class="go">Probar demo →</span></a>
+    </div>
+    <p class="center reveal"><a class="more" href="#">Ver cómo funciona cada demo</a></p>
+  </section>
+
+  <!-- 8. Dato curioso y contacto -->
+  <section class="wrap section center paper-fact reveal">
+    <span class="badge">✎ Dato curioso: Programo en papel</span><br>
+    <button class="btn btn-primary" data-paper data-label>Probar el modo papel</button>
+  </section>
+
+  <section class="wrap section">
+    <div class="cta reveal">
+      <h2>¿Hablamos?</h2>
+      <p>Escribime y vemos en qué te puedo ayudar.</p>
+      <div class="actions"><a class="btn btn-primary" href="#">Contacto →</a><a class="btn" href="#">↓ Descargar CV</a></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot"><div class="wrap"><strong class="logo">GC<span>.</span></strong><p>Desarrollador de software y docente IT. Mendoza, Argentina.<br><small>© 2026 <span data-brand-name></span> &gt;_ · (el pie de página no cambia)</small></p></div></footer>
+
+<script src="../../../../design-system/brand.js"></script>
+<script src="home.js"></script>
+</body>
+</html>
