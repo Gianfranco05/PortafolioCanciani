@@ -838,6 +838,23 @@ Estructura tipo landing técnica (referencia de estructura y movimiento: arize.c
 
 ---
 
+## ✅ Fase 15: La estética del Inicio en todo el sitio
+
+### 15.1 estetica-todo-el-sitio ✅
+
+Misma paleta, estructura y movimiento del Inicio en el resto de las páginas. Change de OpenSpec `openspec/changes/estetica-todo-el-sitio/`, con bocetos de las 9 pantallas aprobados antes de programar. Sin cambios de contenido ni de comportamiento, y sin dependencias nuevas.
+
+- [x] Piezas comunes en `components/ui/` y `components/graphics/`; navbar, pie, carga y error al mismo estilo
+- [x] Proyectos en bloques alternados con cifras calculadas y filtro; Experiencia como recorrido; Lab en grilla; Contacto y 404
+- [x] Las cuatro demos comparten `DemoLayout`; sus motores no cambian
+- [x] ES/EN, modo papel, movimiento reducido y sin desborde desde 360 px
+- [x] Menú móvil: sus botones quedan accesibles con el menú abierto, también con la página scrolleada
+- [x] CSS: 59.93 → 52.18 kB; paquete principal 134.87 → 135.52 kB gzip
+
+**Archivos**: nuevos `src/components/ui/`, `src/components/graphics/`, `src/components/lab/` y `src/data/graphs.js`; modificadas todas las páginas, `Navbar.jsx`, `Footer.jsx`, `Loading.jsx`, `ErrorBoundary.jsx` e `index.css`.
+
+---
+
 ## Dependencias
 
 ```

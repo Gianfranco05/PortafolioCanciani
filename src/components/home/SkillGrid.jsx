@@ -1,4 +1,4 @@
-import Reveal from "./Reveal";
+import Reveal from "../ui/Reveal";
 import { skillCards, softSkills, specialtyCards } from "../../data/home";
 import { handleSpotlightMove } from "../../lib/motion";
 import tr from "../../i18n/tr";
@@ -24,7 +24,7 @@ export default function SkillGrid({ t, lang }) {
 
       <Reveal className="mt-16 sm:mt-24">
         <h2 className="mb-6 text-3xl lg:text-5xl font-light text-white">{t.skills}</h2>
-        <h3 className="mb-3 text-xs font-normal uppercase tracking-[0.14em] text-stone-400">{t.techSkills}</h3>
+        <h3 className="ui-label mb-3 text-xs font-normal uppercase tracking-[0.14em] text-stone-400">{t.techSkills}</h3>
         <div className={`${GRID} grid-cols-1 sm:grid-cols-2 lg:grid-cols-3`}>
           {skillCards.map(({ id, icon: Icon, title, tags }) => (
             <div key={id} onMouseMove={handleSpotlightMove} className="spotlight surface p-6">
@@ -45,7 +45,7 @@ export default function SkillGrid({ t, lang }) {
       </Reveal>
 
       <Reveal className="mt-8">
-        <h3 className="mb-3 text-xs font-normal uppercase tracking-[0.14em] text-stone-400">{t.softSkills}</h3>
+        <h3 className="ui-label mb-3 text-xs font-normal uppercase tracking-[0.14em] text-stone-400">{t.softSkills}</h3>
         <div className={`${GRID} grid-cols-1 sm:grid-cols-2 lg:grid-cols-4`}>
           {softSkills.map(({ id, icon: Icon, title, text }) => (
             <div key={id} onMouseMove={handleSpotlightMove} className="spotlight surface p-6">

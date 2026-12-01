@@ -16,7 +16,7 @@ function bubbleStep({ items, i, swapped }) {
 }
 
 // Miniatura animada del visualizador de algoritmos. Solo corre mientras está en pantalla.
-export default function SortBars() {
+export default function SortBars({ className = "h-24" }) {
   const ref = useRef(null);
   const inView = useInView(ref);
   const reduce = useReducedMotion();
@@ -31,7 +31,7 @@ export default function SortBars() {
   const active = state.i > 0 ? state.items[state.i] : null;
 
   return (
-    <div ref={ref} className="relative h-24 w-full">
+    <div ref={ref} className={`relative w-full ${className}`}>
       {START.map((value) => (
         <span
           key={value}

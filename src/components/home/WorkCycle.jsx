@@ -1,4 +1,4 @@
-import Reveal from "./Reveal";
+import Reveal from "../ui/Reveal";
 import { workSteps } from "../../data/home";
 import { handleSpotlightMove } from "../../lib/motion";
 import tr from "../../i18n/tr";

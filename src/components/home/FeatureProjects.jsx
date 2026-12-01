@@ -1,9 +1,9 @@
 import { Link } from "react-router-dom";
 import { HiOutlineArrowRight } from "react-icons/hi";
-import Reveal from "./Reveal";
-import FaceMock from "./FaceMock";
-import SyncTuneMock from "./SyncTuneMock";
-import SiemMock from "./SiemMock";
+import Reveal from "../ui/Reveal";
+import FaceMock from "../graphics/FaceMock";
+import SyncTuneMock from "../graphics/SyncTuneMock";
+import SiemMock from "../graphics/SiemMock";
 import { featuredProjects } from "../../data/home";
 import projects from "../../data/projects";
 import tr from "../../i18n/tr";

@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from "framer-motion";
-import MockFrame from "./MockFrame";
+import MockFrame from "../ui/MockFrame";
 import { EASE } from "../../lib/motion";
 
 const TEXT = {

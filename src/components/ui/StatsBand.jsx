@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { animate, useInView, useReducedMotion } from "framer-motion";
-import { stats } from "../../data/home";
 
 // Cuenta de 0 al valor cuando entra en pantalla; los lectores de pantalla leen el valor final.
-function CountUp({ value }) {
+function CountUp({ value, still }) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true });
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotion() || still;
   const [current, setCurrent] = useState(0);
 
   useEffect(() => {
@@ -27,14 +26,18 @@ function CountUp({ value }) {
   );
 }
 
-export default function StatsBand({ t }) {
+const COLUMNS = { 2: "sm:grid-cols-2", 3: "sm:grid-cols-3", 4: "sm:grid-cols-4" };
+
+// Franja de cifras. Cada item: { id, value, label, still } (still: sin conteo, por ejemplo un año).
+export default function StatsBand({ items }) {
+  const odd = items.length % 2 === 1;
   return (
     <section className="surface border-y border-stone-700/70">
-      <div className="max-w-6xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-px bg-stone-700/70">
-        {stats.map((stat) => (
-          <div key={stat.id} className="surface px-4 py-8 text-center">
-            <CountUp value={stat.value} />
-            <span className="mt-2 block text-sm text-stone-400">{t[stat.labelKey]}</span>
+      <div className={`max-w-6xl mx-auto grid grid-cols-2 ${COLUMNS[items.length]} gap-px bg-stone-700/70`}>
+        {items.map((stat, i) => (
+          <div key={stat.id} className={`surface px-4 py-8 text-center ${odd && i === items.length - 1 ? "col-span-2 sm:col-span-1" : ""}`}>
+            <CountUp value={stat.value} still={stat.still} />
+            <span className="mt-2 block text-sm text-stone-400">{stat.label}</span>
           </div>
         ))}
       </div>

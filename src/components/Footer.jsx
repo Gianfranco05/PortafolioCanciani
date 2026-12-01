@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { FaGithub, FaLinkedin, FaInstagram } from 'react-icons/fa';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { MEDITATIONS_AUTHOR, randomQuote } from '../lib/quotes';
+import { BTN_SQUARE, CELLS, EYEBROW } from './ui/styles';
 import { OPEN_TERMINAL_EVENT } from "./TerminalHost";
 import useLang from '../i18n/useLang';
 import tr from '../i18n/tr';
@@ -39,7 +40,7 @@ const TEXT = {
 const socialLinks = [
   { href: "https://github.com/Gianfranco05", icon: FaGithub, hoverClass: "hover:bg-stone-100 hover:text-stone-950", label: "GitHub" },
   { href: "https://www.linkedin.com/in/gianfranco-canciani-6a5189255", icon: FaLinkedin, hoverClass: "hover:bg-stone-100 hover:text-stone-950", label: "LinkedIn" },
-  { href: "https://instagram.com/gianfranco.c05", icon: FaInstagram, hoverClass: "hover:bg-pink-600 hover:text-white", label: "Instagram" },
+  { href: "https://instagram.com/gianfranco.c05", icon: FaInstagram, hoverClass: "hover:bg-pink-600 hover:border-pink-600 hover:text-white", label: "Instagram" },
 ];
 
 const COFFEE_LINES = {
@@ -116,14 +117,14 @@ export default function Footer() {
   };
 
   return (
-    <footer className="bg-stone-900 border-t border-stone-800/80">
-      <div className="max-w-6xl mx-auto px-6 py-10">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+    <footer className="home-grid border-t border-stone-700/70">
+      <div className="max-w-6xl mx-auto px-6 pt-12 pb-6">
+        <div className={`${CELLS} grid-cols-1 md:grid-cols-[1.4fr_1fr_1fr]`}>
           {/* Marca */}
-          <div>
+          <div className="surface p-6">
             <motion.p
               onClick={handleBrandClick}
-              whileHover={{ scale: 1.02 }}
+              whileHover={shouldReduceMotion ? undefined : { scale: 1.02 }}
               className="text-2xl font-bold text-white tracking-tight mb-2 inline-block cursor-default select-none"
             >
               GC<span className="text-stone-400">.</span>
@@ -136,54 +137,41 @@ export default function Footer() {
           </div>
 
           {/* Navegación rápida */}
-          <div>
-            <h4 className="text-sm font-semibold text-stone-300 uppercase tracking-wider mb-4">
-              {t.nav}
-            </h4>
-            <ul className="space-y-2">
+          <div className="surface p-6">
+            <h2 className={`mb-3 ${EYEBROW}`}>{t.nav}</h2>
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-2">
               {footerLinks.map((link) => (
-                <motion.li
-                  key={link.to}
-                  whileHover={{ x: 4 }}
-                  transition={{ type: "spring", stiffness: 400, damping: 20 }}
-                >
-                  <Link
-                    to={link.to}
-                    className="text-stone-400 hover:text-white transition-colors text-sm"
-                  >
+                <li key={link.to}>
+                  <Link to={link.to} className="text-stone-400 hover:text-white transition-colors text-sm">
                     {tr(link.label, lang)}
                   </Link>
-                </motion.li>
+                </li>
               ))}
             </ul>
           </div>
 
           {/* Redes */}
-          <div>
-            <h4 className="text-sm font-semibold text-stone-300 uppercase tracking-wider mb-4">
-              {t.social}
-            </h4>
-            <div className="flex gap-4">
+          <div className="surface p-6">
+            <h2 className={`mb-3 ${EYEBROW}`}>{t.social}</h2>
+            <div className="flex gap-2">
               {socialLinks.map(({ href, icon: Icon, hoverClass, label }) => (
-                <motion.a
+                <a
                   key={label}
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  whileHover={{ scale: 1.15, y: -2 }}
-                  whileTap={{ scale: 0.9 }}
-                  className={`w-9 h-9 bg-stone-800 rounded-lg flex items-center justify-center text-stone-400 transition-all ${hoverClass}`}
+                  className={`${BTN_SQUARE} ${hoverClass}`}
                   aria-label={label}
                 >
                   <Icon size={18} />
-                </motion.a>
+                </a>
               ))}
             </div>
           </div>
         </div>
 
-        <div className="border-t border-stone-800/50 pt-6 flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-3">
-          <p className="text-stone-500 text-xs order-2 sm:order-1">
+        <div className="mt-6 flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-3">
+          <p className="text-stone-500 text-xs text-center sm:text-left order-2 sm:order-1">
             &copy; {year} Gianfranco Canciani. {t.rights}{" "}
             <button
               type="button"
@@ -243,7 +231,7 @@ export default function Footer() {
                   initial={{ opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
-                  className="absolute bottom-full right-0 mb-2 text-[11px] text-stone-300 whitespace-nowrap bg-stone-800 border border-stone-700 px-3 py-1.5 rounded-lg shadow-lg z-10"
+                  className="absolute bottom-full right-0 mb-2 text-[11px] text-stone-300 whitespace-nowrap bg-stone-800 border border-stone-700 px-3 py-1.5 rounded shadow-lg z-10"
                 >
                   {t.coffee(coffeeCount, COFFEE_LINES[lang][coffeeMsg])}
                 </motion.p>
@@ -261,7 +249,7 @@ export default function Footer() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 10 }}
             transition={{ duration: 0.4 }}
-            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] w-[90vw] max-w-md px-6 py-5 rounded-2xl border border-stone-700 bg-stone-950/95 shadow-2xl text-center"
+            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] w-[90vw] max-w-md px-6 py-5 rounded-lg border border-stone-700 bg-stone-950/95 shadow-2xl text-center"
             role="status"
           >
             <p className="text-stone-100 italic leading-relaxed">&ldquo;{quote}&rdquo;</p>

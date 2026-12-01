@@ -22,14 +22,14 @@ function LanguageToggle() {
     <button
       type="button"
       onClick={toggleLang}
-      className="flex items-center rounded-full border border-stone-700 bg-stone-900/60 p-0.5 text-xs font-semibold tracking-wide"
+      className="flex items-center rounded border border-stone-700 bg-stone-900/60 p-0.5 text-xs font-semibold tracking-wide"
       aria-label={lang === "es" ? "Cambiar idioma a inglés" : "Switch language to Spanish"}
       title={lang === "es" ? "English" : "Español"}
     >
       {["es", "en"].map((code) => (
         <span
           key={code}
-          className={`px-2.5 py-1 rounded-full transition-colors ${
+          className={`px-2.5 py-1 rounded-sm transition-colors ${
             lang === code ? "bg-stone-100 text-stone-950" : "text-stone-400 hover:text-white"
           }`}
         >
@@ -55,7 +55,7 @@ function ThemeToggle() {
       aria-pressed={paper}
       aria-label={label}
       title={label}
-      className="p-2 rounded-full border border-stone-700 bg-stone-900/60 text-stone-300 hover:text-white transition-colors"
+      className="p-2 rounded border border-stone-700 bg-stone-900/60 text-stone-300 hover:text-white transition-colors"
     >
       {paper ? <HiOutlineMoon size={16} /> : <HiOutlineDocumentText size={16} />}
     </button>
@@ -126,9 +126,9 @@ export default function Navbar() {
 
   return (
     <nav
-      className={`fixed w-full z-[70] transition-all duration-500 ${
+      className={`fixed top-0 w-full z-[70] transition-all duration-500 ${
         scrolled
-          ? "bg-stone-900/75 backdrop-blur-md shadow-lg shadow-black/20 border-b border-stone-800/60 py-4"
+          ? "bg-stone-950/80 backdrop-blur-md border-b border-stone-700/70 py-4"
           : "bg-transparent border-b border-transparent py-6"
       }`}
     >
@@ -167,7 +167,7 @@ export default function Navbar() {
                   <motion.div
                     layoutId="activeTab"
                     transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                    className="absolute bottom-0 left-0 right-0 h-0.5 rounded-full bg-gradient-to-r from-stone-400 via-white to-stone-400"
+                    className="absolute bottom-0 left-0 right-0 h-0.5 bg-white"
                   />
                 )}
               </Link>
@@ -177,8 +177,9 @@ export default function Navbar() {
           <ThemeToggle />
         </div>
 
-        {/* Mobile: idioma siempre visible + botón hamburguesa */}
-        <div className="md:hidden flex items-center gap-3">
+        {/* Mobile: idioma siempre visible + botón hamburguesa. Van por encima del panel
+            (z-50) para que el botón de cerrar quede a mano con el menú abierto. */}
+        <div className="relative z-[60] md:hidden flex items-center gap-3">
           <LanguageToggle />
           <ThemeToggle />
           <motion.button
@@ -216,7 +217,7 @@ export default function Navbar() {
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "tween", duration: 0.25, ease: "easeInOut" }}
-            className="fixed top-0 right-0 h-dvh w-64 bg-stone-900 border-l border-stone-800 shadow-2xl md:hidden z-50 overflow-y-auto"
+            className="surface fixed top-0 right-0 h-dvh w-64 border-l border-stone-700/70 shadow-2xl md:hidden z-50 overflow-y-auto"
           >
             <motion.div
               variants={mobileStagger}
@@ -233,10 +234,10 @@ export default function Navbar() {
                   <Link
                     to={item.path}
                     onClick={closeMenu}
-                    className={`text-lg font-medium py-3 px-4 rounded-xl transition-colors block ${
+                    className={`text-lg font-medium py-3 px-4 rounded border transition-colors block ${
                       isActive(item.path)
-                        ? "text-white bg-white/10"
-                        : "text-stone-300 hover:text-white hover:bg-stone-800/50"
+                        ? "text-white bg-stone-800 border-stone-700/70"
+                        : "border-transparent text-stone-300 hover:text-white hover:bg-stone-800/50"
                     }`}
                   >
                     {tr(item.label, lang)}
