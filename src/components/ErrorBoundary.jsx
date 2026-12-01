@@ -1,5 +1,6 @@
 import { Component } from "react";
 import { FaExclamationTriangle, FaRedo } from "react-icons/fa";
+import { BTN_PRIMARY } from "./ui/styles";
 
 const TEXT = {
   es: {
@@ -39,21 +40,19 @@ export default class ErrorBoundary extends Component {
     if (this.state.hasError) {
       const t = TEXT[currentLang()];
       return (
-        <div className="flex flex-col items-center justify-center min-h-[50vh] text-center px-6">
-          <FaExclamationTriangle className="text-5xl text-amber-400 mb-6" />
-          <h2 className="text-2xl font-bold text-white mb-3">
-            {t.title}
-          </h2>
-          <p className="text-stone-400 max-w-md mb-8 leading-relaxed">
-            {t.text}
-          </p>
-          <button
-            onClick={this.handleReload}
-            className="inline-flex items-center gap-3 bg-stone-100 hover:bg-white text-stone-950 px-8 py-3 rounded-xl font-medium transition-all"
-          >
-            <FaRedo />
-            {t.reload}
-          </button>
+        <div id="main-content" className="home-grid flex min-h-screen items-center justify-center bg-stone-950 px-6 py-24">
+          <div className="surface w-full max-w-md overflow-hidden rounded-lg border border-stone-700/70">
+            <p className="border-b border-stone-700/70 px-4 py-3 font-mono text-xs text-stone-400">error</p>
+            <div role="alert" className="flex flex-col items-center px-6 py-10 text-center">
+              <FaExclamationTriangle aria-hidden="true" className="mb-5 text-4xl text-amber-400" />
+              <h2 className="mb-3 text-2xl font-semibold text-white">{t.title}</h2>
+              <p className="mb-8 leading-relaxed text-stone-400">{t.text}</p>
+              <button type="button" onClick={this.handleReload} className={BTN_PRIMARY}>
+                <FaRedo aria-hidden="true" />
+                {t.reload}
+              </button>
+            </div>
+          </div>
         </div>
       );
     }

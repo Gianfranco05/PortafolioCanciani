@@ -76,7 +76,11 @@ Cada demo aclara qué parte es real y qué parte es una versión simplificada de
     ├── App.jsx           # router, layout y rutas lazy
     ├── index.css         # estilos globales
     ├── components/       # Navbar, Footer, ErrorBoundary, transiciones, easter eggs
-    ├── data/             # proyectos, experiencia, demos del Lab, catálogo de SyncTune
+    │   ├── ui/           # piezas comunes de todas las páginas (encabezado, paneles, botones)
+    │   ├── graphics/     # gráficos animados y maquetas
+    │   ├── home/         # secciones del Inicio
+    │   └── lab/          # estructura común de las demos
+    ├── data/             # proyectos, experiencia, demos del Lab, textos del Inicio, gráficos, catálogo de SyncTune
     ├── i18n/             # idioma ES/EN (provider, hooks, títulos por página)
     ├── lib/              # animaciones, lógica de las demos (MediaPipe, parpadeo, SyncTune, SIEM)
     └── pages/            # una página por ruta (lazy); lab/ con las demos

@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { LuArrowLeft, LuInfo, LuPlay, LuPause, LuStepBack, LuStepForward, LuRotateCcw, LuShuffle } from 'react-icons/lu';
-import { motion, useReducedMotion } from 'framer-motion';
-import { EASE } from '../../lib/motion';
+import { Fragment, useEffect, useMemo, useState } from 'react';
+import { LuInfo, LuPlay, LuPause, LuStepBack, LuStepForward, LuRotateCcw, LuShuffle } from 'react-icons/lu';
+import { useReducedMotion } from 'framer-motion';
+import DemoLayout from '../../components/lab/DemoLayout';
+import Window from '../../components/ui/Window';
+import Metric from '../../components/ui/Metric';
+import { BTN_PRIMARY, BTN_SECONDARY, BTN_SQUARE, CELLS, EYEBROW, toggleClass } from '../../components/ui/styles';
 import { SORTERS, SEARCHERS, makeArray } from '../../lib/algorithms';
 import useLang from '../../i18n/useLang';
 import useDocumentMeta from '../../i18n/useDocumentMeta';
@@ -207,7 +209,8 @@ function Swatch({ className, label }) {
   );
 }
 
-const BTN = "inline-flex items-center justify-center gap-2 text-sm bg-stone-900/60 hover:bg-stone-700 border border-stone-700 text-stone-200 px-4 py-2 rounded-lg transition-colors disabled:opacity-40 disabled:hover:bg-stone-900/60";
+// Nombre de archivo de la ventana: "Búsqueda lineal" → "busqueda-lineal".
+const slug = (name) => name.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/\s+/g, "-");
 
 export default function AlgoVisualizerDemo() {
   const shouldReduceMotion = useReducedMotion();
@@ -280,166 +283,160 @@ export default function AlgoVisualizerDemo() {
     restart();
   };
 
-  const fadeIn = shouldReduceMotion ? {} : { initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 } };
   const showValues = arr.length <= 22;
   const sortIds = Object.keys(ALGOS).filter((id) => ALGOS[id].type === "sort");
   const searchIds = Object.keys(ALGOS).filter((id) => ALGOS[id].type === "search");
   const legend = isSearch
     ? [["bg-amber-400", t.legendSearch.probe], ["bg-green-500", t.legendSearch.found], ["bg-stone-700", t.legendSearch.out], ["bg-stone-500", t.legendSearch.normal]]
     : [["bg-amber-400", t.legend.compare], ["bg-red-400", t.legend.swap], ["bg-green-500", t.legend.sorted], ...(algo === "quick" ? [["bg-stone-100", t.legend.pivot]] : []), ["bg-stone-500", t.legend.normal]];
+  const stepCount = `${Math.min(step, last)} / ${last}`;
   const counters = [
-    [t.step, `${Math.min(step, last)} / ${last}`],
+    [t.step, <span key="step" className="whitespace-nowrap">{stepCount}</span>],
     [t.cmps, cur.cmps],
     isSearch ? [t.elements, arr.length] : [t.swaps, cur.swaps],
   ];
 
   return (
-    <section id="main-content" className="min-h-screen bg-stone-900 pt-28 pb-20">
-      <div className="container mx-auto px-6 max-w-6xl">
-        <motion.div {...fadeIn} transition={{ duration: 0.6, ease: EASE }} className="mb-8">
-          <Link to="/lab" className="inline-flex items-center gap-2 text-sm text-stone-400 hover:text-white transition-colors mb-6">
-            <LuArrowLeft className="text-xs" /> {t.back}
-          </Link>
-          <h1 className="text-3xl md:text-5xl font-extrabold text-white tracking-tight mb-3">
-            {t.title} <span className="text-stone-500">{t.subtitle}</span>
-          </h1>
-          <p className="text-stone-400 max-w-3xl text-lg leading-relaxed">{t.intro}</p>
-        </motion.div>
-
-        <div className="flex items-start gap-3 bg-stone-800/50 border border-stone-700/50 rounded-xl px-5 py-4 mb-8 text-sm text-stone-300">
-          <LuInfo className="mt-0.5 shrink-0 text-stone-400" />
-          <p><strong className="text-white">{t.noteStrong}</strong>{t.noteRest}</p>
-        </div>
-
-        {/* Elegir algoritmo */}
-        <div className="bg-stone-800/50 border border-stone-700/50 rounded-2xl p-6 mb-6">
-          <div className="grid gap-5 md:grid-cols-2">
-            {[[t.sorting, sortIds], [t.searching, searchIds]].map(([label, ids]) => (
-              <div key={label}>
-                <p className="text-xs font-semibold tracking-wider uppercase text-stone-500 mb-2">{label}</p>
-                <div className="flex flex-wrap gap-2">
-                  {ids.map((id) => (
-                    <button
-                      key={id}
-                      type="button"
-                      onClick={() => pickAlgo(id)}
-                      aria-pressed={algo === id}
-                      className={`text-sm font-medium px-4 py-2 rounded-lg border transition-colors ${
-                        algo === id
-                          ? "bg-stone-100 text-stone-950 border-stone-100"
-                          : "bg-stone-900/40 text-stone-300 border-stone-700 hover:border-stone-500"
-                      }`}
-                    >
-                      {ALGOS[id].name[lang]}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ))}
+    <DemoLayout
+      demoId="algoritmos"
+      back={t.back}
+      title={t.title}
+      suffix={t.subtitle}
+      intro={t.intro}
+      noteIcon={LuInfo}
+      note={
+        <>
+          <strong className="text-white">{t.noteStrong}</strong>{t.noteRest}
+        </>
+      }
+    >
+      {/* Elegir algoritmo */}
+      <div className={`${CELLS} mt-8 grid-cols-2`}>
+        {[[t.sorting, sortIds], [t.searching, searchIds]].map(([label, ids]) => (
+          <div key={label} className="surface min-w-0 p-4 sm:p-6">
+            <p className={`mb-3 ${EYEBROW}`}>{label}</p>
+            <div className="flex flex-wrap gap-2">
+              {ids.map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => pickAlgo(id)}
+                  aria-pressed={algo === id}
+                  className={toggleClass(algo === id)}
+                >
+                  {ALGOS[id].name[lang]}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        ))}
+      </div>
 
-        {/* Gráfico */}
-        <div className="bg-stone-800/50 border border-stone-700/50 rounded-2xl p-6 mb-6">
-          <div
-            role="img"
-            aria-label={`${t.chartLabel}: ${cur.a.join(", ")}`}
-            className="flex items-end gap-[3px] h-72 sm:h-80"
-          >
-            {cur.a.map((v, i) => (
-              <div key={i} className="flex-1 min-w-0 h-full flex flex-col justify-end items-center">
-                {showValues && <span className="text-[10px] text-stone-400 mb-1 tabular-nums">{v}</span>}
-                <div
-                  className={`w-full rounded-t ${barColor(cur, i, isSearch)} ${shouldReduceMotion ? "" : "transition-colors duration-100"}`}
-                  style={{ height: `${v}%` }}
-                />
-              </div>
-            ))}
-          </div>
-
-          <div className="flex flex-wrap gap-x-5 gap-y-2 mt-4">
-            {legend.map(([cls, label]) => <Swatch key={label} className={cls} label={label} />)}
-          </div>
-
-          <p className="mt-4 min-h-[3rem] text-stone-200 leading-relaxed" aria-live={running ? "off" : "polite"}>
-            {describe(t, algo, cur, arr.length)}
-          </p>
-          {algo === "binary" && <p className="text-xs text-stone-500">{t.needSorted}</p>}
-        </div>
-
-        {/* Controles */}
-        <div className="bg-stone-800/50 border border-stone-700/50 rounded-2xl p-6 mb-6">
-          <div className="flex flex-wrap items-center gap-3 mb-6">
-            <button type="button" onClick={togglePlay} className="inline-flex items-center gap-2 text-sm font-semibold bg-stone-100 hover:bg-white text-stone-950 px-5 py-2 rounded-lg transition-colors">
+      {/* Gráfico y controles */}
+      <Window
+        className="mt-6"
+        titleAs="p"
+        title={`${slug(ALGOS[algo].name[lang])}.js`}
+        badge={`${t.step} ${stepCount}`}
+        footer={
+          <>
+            <button type="button" onClick={togglePlay} className={`${BTN_PRIMARY} w-full sm:w-auto`}>
               {running ? <LuPause /> : <LuPlay />} {running ? t.pause : t.play}
             </button>
-            <button type="button" onClick={() => goStep(-1)} disabled={step === 0} className={BTN} aria-label={t.back1} title={t.back1}>
+            <button type="button" onClick={() => goStep(-1)} disabled={step === 0} className={BTN_SQUARE} aria-label={t.back1} title={t.back1}>
               <LuStepBack />
             </button>
-            <button type="button" onClick={() => goStep(1)} disabled={finished} className={BTN} aria-label={t.fwd1} title={t.fwd1}>
+            <button type="button" onClick={() => goStep(1)} disabled={finished} className={BTN_SQUARE} aria-label={t.fwd1} title={t.fwd1}>
               <LuStepForward />
             </button>
-            <button type="button" onClick={restart} className={BTN}>
+            <button type="button" onClick={restart} className={BTN_SECONDARY}>
               <LuRotateCcw /> {t.reset}
             </button>
-            <button type="button" onClick={newArray} className={BTN}>
+            <button type="button" onClick={newArray} className={BTN_SECONDARY}>
               <LuShuffle /> {t.newArray}
             </button>
-          </div>
 
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            <label className="block text-sm text-stone-300">
-              <span className="flex justify-between mb-2"><span>{t.speed}</span><span className="text-stone-500 tabular-nums">{speed}/10</span></span>
-              <input type="range" min="1" max="10" value={speed} onChange={(e) => setSpeed(Number(e.target.value))} className="w-full accent-stone-400" />
+            <label className="flex w-full items-center gap-2 text-sm text-stone-300 sm:w-auto">
+              <span>{t.speed}</span>
+              <span className="tabular-nums text-stone-500">{speed}/10</span>
+              <input type="range" min="1" max="10" value={speed} onChange={(e) => setSpeed(Number(e.target.value))} className="min-w-0 flex-1 accent-stone-400 sm:w-32" />
             </label>
-            <label className="block text-sm text-stone-300">
-              <span className="flex justify-between mb-2"><span>{t.size}</span><span className="text-stone-500 tabular-nums">{size}</span></span>
+            <label className="flex w-full items-center gap-2 text-sm text-stone-300 sm:w-auto">
+              <span>{t.size}</span>
+              <span className="tabular-nums text-stone-500">{size}</span>
               <input
                 type="range" min="6" max="40" value={size}
                 onChange={(e) => { setSize(Number(e.target.value)); setTargetChoice(null); restart(); }}
-                className="w-full accent-stone-400"
+                className="min-w-0 flex-1 accent-stone-400 sm:w-32"
               />
             </label>
+
             {isSearch && (
-              <div className="text-sm text-stone-300">
-                <label htmlFor="algo-target" className="block mb-2">{t.target}</label>
-                <div className="flex flex-wrap items-center gap-2">
-                  <input
-                    id="algo-target" type="number" min="1" max="99" value={target}
-                    onChange={(e) => { const v = Number(e.target.value); if (Number.isFinite(v)) chooseTarget(v); }}
-                    className="w-20 bg-stone-900/60 border border-stone-700 rounded-lg px-3 py-1.5 text-white"
-                  />
-                  <button type="button" className={`${BTN} !px-3 !py-1.5`} onClick={() => chooseTarget(arr[Math.floor(Math.random() * arr.length)])}>{t.pickRandom}</button>
-                  <button type="button" className={`${BTN} !px-3 !py-1.5`} onClick={() => chooseTarget(2)}>{t.pickAbsent}</button>
-                </div>
+              <div className="flex w-full flex-wrap items-center gap-2 text-sm text-stone-300">
+                <label htmlFor="algo-target">{t.target}</label>
+                <input
+                  id="algo-target" type="number" min="1" max="99" value={target}
+                  onChange={(e) => { const v = Number(e.target.value); if (Number.isFinite(v)) chooseTarget(v); }}
+                  className="w-20 rounded border border-stone-700 bg-stone-950 px-3 py-1.5 text-white focus:border-stone-400 focus:outline-none focus:ring-1 focus:ring-stone-400"
+                />
+                <button type="button" className={toggleClass(false)} onClick={() => chooseTarget(arr[Math.floor(Math.random() * arr.length)])}>{t.pickRandom}</button>
+                <button type="button" className={toggleClass(false)} onClick={() => chooseTarget(2)}>{t.pickAbsent}</button>
               </div>
             )}
-          </div>
-        </div>
-
-        {/* Contadores + complejidad */}
-        <div className="grid grid-cols-3 gap-3 mb-6">
-          {counters.map(([label, value]) => (
-            <div key={label} className="bg-stone-800/50 border border-stone-700/50 rounded-xl p-4">
-              <p className="text-xs uppercase tracking-wider text-stone-500 mb-1">{label}</p>
-              <p className="text-2xl font-bold text-white tabular-nums">{value}</p>
+          </>
+        }
+      >
+        <div
+          role="img"
+          aria-label={`${t.chartLabel}: ${cur.a.join(", ")}`}
+          className="flex h-56 items-end gap-0.5 sm:h-80 sm:gap-[3px]"
+        >
+          {cur.a.map((v, i) => (
+            <div key={i} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end">
+              {showValues && <span className="mb-1 text-[9px] tabular-nums text-stone-400 sm:text-[10px]">{v}</span>}
+              <div
+                className={`w-full ${barColor(cur, i, isSearch)} ${shouldReduceMotion ? "" : "transition-colors duration-100"}`}
+                style={{ height: `${v}%` }}
+              />
             </div>
           ))}
         </div>
 
-        <div className="bg-stone-800/50 border border-stone-700/50 rounded-2xl p-6">
-          <h2 className="text-white font-bold mb-2">{meta.name[lang]}</h2>
-          <p className="text-stone-300 leading-relaxed mb-4">{meta.info[lang]}</p>
-          <p className="text-xs font-semibold tracking-wider uppercase text-stone-500 mb-2">{t.complexity}</p>
-          <div className="flex flex-wrap gap-3 text-sm">
+        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
+          {legend.map(([cls, label]) => <Swatch key={label} className={cls} label={label} />)}
+        </div>
+
+        <p className="mt-4 min-h-[3rem] leading-relaxed text-stone-200" aria-live={running ? "off" : "polite"}>
+          {describe(t, algo, cur, arr.length)}
+        </p>
+        {algo === "binary" && <p className="text-xs text-stone-500">{t.needSorted}</p>}
+      </Window>
+
+      {/* Contadores */}
+      <div className={`${CELLS} mt-6 grid-cols-3`}>
+        {counters.map(([label, value]) => (
+          <Metric key={label} label={label} value={value} />
+        ))}
+      </div>
+
+      {/* Explicación y complejidad */}
+      <div className={`${CELLS} mt-16 grid-cols-1 md:grid-cols-[2fr_1fr]`}>
+        <div className="surface p-6 lg:p-8">
+          <h2 className="text-2xl font-semibold text-white">{meta.name[lang]}</h2>
+          <p className="mt-3 leading-relaxed text-stone-400">{meta.info[lang]}</p>
+        </div>
+        <div className="surface p-6 lg:p-8">
+          <p className={`mb-3 ${EYEBROW}`}>{t.complexity}</p>
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
             {[[t.best, meta.best], [t.avg, meta.avg], [t.worst, meta.worst]].map(([label, value]) => (
-              <span key={label} className="bg-stone-900/50 border border-stone-700 rounded-lg px-3 py-1.5 text-stone-300">
-                {label}: <code className="text-white font-semibold">{value}</code>
-              </span>
+              <Fragment key={label}>
+                <dt className="text-stone-500">{label}</dt>
+                <dd><code className="font-semibold text-white">{value}</code></dd>
+              </Fragment>
             ))}
-          </div>
+          </dl>
         </div>
       </div>
-    </section>
+    </DemoLayout>
   );
 }

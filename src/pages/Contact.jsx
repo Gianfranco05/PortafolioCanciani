@@ -1,11 +1,18 @@
-import { useRef, useState } from 'react';
-import { FaGithub, FaLinkedin, FaMapMarkerAlt, FaWhatsapp, FaInstagram, FaCheckCircle, FaExclamationCircle } from 'react-icons/fa';
-import { MdOutlineEmail } from 'react-icons/md';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { EASE, handleSpotlightMove } from '../lib/motion';
-import { WOLOLO_EVENT } from '../components/WololoEgg';
-import useLang from '../i18n/useLang';
-import useDocumentMeta from '../i18n/useDocumentMeta';
+import { useRef, useState } from "react";
+import { FaGithub, FaLinkedin, FaMapMarkerAlt, FaWhatsapp, FaInstagram, FaCheckCircle, FaExclamationCircle } from "react-icons/fa";
+import { MdOutlineEmail } from "react-icons/md";
+import { HiOutlineArrowRight } from "react-icons/hi";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import PageShell from "../components/ui/PageShell";
+import PageHeader from "../components/ui/PageHeader";
+import Reveal from "../components/ui/Reveal";
+import Window from "../components/ui/Window";
+import NodeGraph from "../components/graphics/NodeGraph";
+import { BTN_PRIMARY, BTN_SQUARE, CELLS, CONTAINER, EYEBROW, inputClass } from "../components/ui/styles";
+import { contactGraph } from "../data/graphs";
+import { WOLOLO_EVENT } from "../components/WololoEgg";
+import useLang from "../i18n/useLang";
+import useDocumentMeta from "../i18n/useDocumentMeta";
 
 const TEXT = {
   es: {
@@ -15,7 +22,9 @@ const TEXT = {
     talk: "Hablemos",
     intro: "¿Tienes un proyecto en mente, una propuesta docente o simplemente quieres conectar? Estaré encantado de leerte.",
     socials: "Redes Sociales",
+    locationLabel: "Ubicación",
     location: "Mendoza, Argentina",
+    formTitle: "nuevo-mensaje",
     sentTitle: "¡Mensaje enviado!",
     sentText: "Gracias por escribirme, te respondo a la brevedad.",
     name: "Nombre Completo",
@@ -42,7 +51,9 @@ const TEXT = {
     talk: "Let's talk",
     intro: "Have a project in mind, a teaching proposal, or just want to connect? I'd love to hear from you.",
     socials: "Social Media",
+    locationLabel: "Location",
     location: "Mendoza, Argentina",
+    formTitle: "new-message",
     sentTitle: "Message sent!",
     sentText: "Thanks for reaching out, I'll get back to you shortly.",
     name: "Full Name",
@@ -64,29 +75,46 @@ const TEXT = {
   },
 };
 
-const FORM_URL = 'https://formspree.io/f/xeedoklk';
+const FORM_URL = "https://formspree.io/f/xeedoklk";
+const WHATSAPP_URL = "https://wa.me/5492616811044";
 
 const validarEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-
-const infoItems = [
-  { icon: MdOutlineEmail, iconColor: "text-stone-300", label: "gianfrancocanciani@gmail.com", href: "mailto:gianfrancocanciani@gmail.com", hoverColor: "hover:text-white" },
-  { icon: FaMapMarkerAlt, iconColor: "text-stone-300", label: "location", href: null, hoverColor: "" },
-  { icon: FaWhatsapp, iconColor: "text-green-400", label: "+54 9 261 681 1044", href: "https://wa.me/5492616811044", hoverColor: "hover:text-green-400", bgClass: "bg-green-900/50", borderClass: "border-green-700/50" },
-];
 
 const socialLinks = [
   { href: "https://github.com/Gianfranco05", icon: FaGithub, hoverClass: "hover:bg-stone-700 hover:text-white", label: "GitHub" },
   { href: "https://www.linkedin.com/in/gianfranco-canciani-6a5189255", icon: FaLinkedin, hoverClass: "hover:bg-stone-700 hover:text-white", label: "LinkedIn" },
-  { href: "https://instagram.com/gianfranco.c05", icon: FaInstagram, hoverClass: "hover:bg-pink-600 hover:text-white", label: "Instagram" },
+  { href: "https://instagram.com/gianfranco.c05", icon: FaInstagram, hoverClass: "hover:bg-pink-600 hover:border-pink-600 hover:text-white", label: "Instagram" },
 ];
+
+function InfoCell({ icon: Icon, iconClass = "text-stone-300", label, children }) {
+  return (
+    <div className="surface flex items-center gap-4 p-6">
+      <Icon aria-hidden="true" className={`h-6 w-6 shrink-0 ${iconClass}`} />
+      <div className="min-w-0">
+        <p className={EYEBROW}>{label}</p>
+        <p className="break-words text-white">{children}</p>
+      </div>
+    </div>
+  );
+}
+
+function Field({ id, label, error, children }) {
+  return (
+    <div className="min-w-0 space-y-2">
+      <label htmlFor={id} className="block text-sm font-semibold text-stone-300">{label}</label>
+      {children}
+      {error && <p id={`${id}-error`} className="text-sm text-red-400">{error}</p>}
+    </div>
+  );
+}
 
 export default function Contact() {
   const shouldReduceMotion = useReducedMotion();
   const { lang } = useLang();
   const t = TEXT[lang];
   useDocumentMeta({ title: t.metaTitle, description: t.metaDescription });
-  const [formData, setFormData] = useState({ name: '', email: '', message: '' });
-  const [status, setStatus] = useState('idle');
+  const [formData, setFormData] = useState({ name: "", email: "", message: "" });
+  const [status, setStatus] = useState("idle");
   const [errores, setErrores] = useState({});
 
   // Easter egg: si escribís "Jack Ross" en el nombre... 🚢
@@ -98,18 +126,18 @@ export default function Contact() {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
     if (errores[name]) {
-      setErrores((prev) => ({ ...prev, [name]: '' }));
+      setErrores((prev) => ({ ...prev, [name]: "" }));
     }
-    if (name === 'name') {
-      if (value.trim().toLowerCase() === 'jack ross') {
+    if (name === "name") {
+      if (value.trim().toLowerCase() === "jack ross") {
         setJackEgg(true);
         setTimeout(() => setJackEgg(false), 5000);
       } else {
         setJackEgg(false);
       }
     }
-    if (name === 'message') {
-      const hasWololo = value.toLowerCase().includes('wololo');
+    if (name === "message") {
+      const hasWololo = value.toLowerCase().includes("wololo");
       if (hasWololo && !wololoSentRef.current) {
         wololoSentRef.current = true;
         window.dispatchEvent(new Event(WOLOLO_EVENT));
@@ -134,275 +162,166 @@ export default function Contact() {
     }
 
     setErrores({});
-    setStatus('loading');
+    setStatus("loading");
 
     try {
       const res = await fetch(FORM_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify(formData),
       });
 
       if (res.ok) {
-        setStatus('success');
-        setFormData({ name: '', email: '', message: '' });
+        setStatus("success");
+        setFormData({ name: "", email: "", message: "" });
       } else {
-        setStatus('error');
+        setStatus("error");
       }
     } catch {
-      setStatus('error');
+      setStatus("error");
     }
   };
 
-  const titleAnim = shouldReduceMotion
-    ? {}
-    : { initial: { opacity: 0, y: 20 }, animate: { opacity: 1, y: 0 } };
-
-  const infoStagger = {
-    hidden: { opacity: shouldReduceMotion ? 1 : 0 },
-    show: {
-      opacity: 1,
-      transition: shouldReduceMotion ? {} : { staggerChildren: 0.12 }
-    }
-  };
-
-  const infoItemAnim = {
-    hidden: shouldReduceMotion ? {} : { opacity: 0, x: -30 },
-    show: shouldReduceMotion ? {} : { opacity: 1, x: 0 }
-  };
-
-  const formAnim = shouldReduceMotion
-    ? {}
-    : { initial: { opacity: 0, x: 30 }, animate: { opacity: 1, x: 0 } };
+  const fieldProps = (name) => ({
+    id: name,
+    name,
+    value: formData[name],
+    onChange: handleChange,
+    className: inputClass(Boolean(errores[name])),
+    "aria-invalid": errores[name] ? true : undefined,
+    "aria-describedby": errores[name] ? `${name}-error` : undefined,
+  });
 
   return (
-    <section id="main-content" className="min-h-screen flex items-center bg-stone-900 pt-28 pb-12">
-      <div className="container mx-auto px-6 max-w-6xl">
-        <motion.div
-          {...titleAnim}
-          transition={{ duration: 0.7, ease: EASE }}
-          className="text-center mb-16"
-        >
-          <h2 className="text-4xl md:text-5xl font-extrabold text-white mb-4 tracking-tight">
-            {t.title}
-          </h2>
-          <motion.div
-            initial={{ width: 0 }}
-            animate={{ width: "6rem" }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            className="h-1 bg-gradient-to-r from-stone-500 to-stone-200 mx-auto rounded-full"
-          />
-        </motion.div>
-        
-        <div
-          onMouseMove={handleSpotlightMove}
-          className="spotlight grid grid-cols-1 lg:grid-cols-5 gap-12 bg-stone-800/50 rounded-3xl p-8 md:p-12 border border-stone-700/50 shadow-2xl"
-        >
-          
-          {/* Información */}
-          <motion.div 
-            variants={infoStagger}
-            initial="hidden"
-            animate="show"
-            className="lg:col-span-2 space-y-8"
-          >
-            <motion.div variants={infoItemAnim}>
-              <h3 className="text-3xl font-bold text-white mb-4">{t.talk}</h3>
-              <p className="text-stone-400 text-lg leading-relaxed">
-                {t.intro}
-              </p>
-            </motion.div>
-            
-            <div className="space-y-6">
-              {infoItems.map(({ icon: Icon, iconColor, label, href, hoverColor, bgClass, borderClass }, idx) => (
-                <motion.div
+    <PageShell>
+      <PageHeader
+        eyebrow={t.talk}
+        title={t.title}
+        lead={t.intro}
+        art={<NodeGraph {...contactGraph} lang={lang} />}
+      />
+
+      <div className={`${CONTAINER} mt-16 grid grid-cols-1 items-start gap-6 lg:grid-cols-5`}>
+        {/* Información */}
+        <Reveal className={`${CELLS} min-w-0 grid-cols-1 lg:col-span-2`}>
+          <InfoCell icon={MdOutlineEmail} label="Email">
+            <a href="mailto:gianfrancocanciani@gmail.com" className="hover:text-stone-300 transition-colors">
+              gianfrancocanciani@gmail.com
+            </a>
+          </InfoCell>
+          <InfoCell icon={FaMapMarkerAlt} label={t.locationLabel}>
+            {t.location}
+          </InfoCell>
+          <InfoCell icon={FaWhatsapp} iconClass="text-green-400" label="WhatsApp">
+            <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="hover:text-green-400 transition-colors">
+              +54 9 261 681 1044
+            </a>
+          </InfoCell>
+          <div className="surface p-6">
+            <p className={`mb-3 ${EYEBROW}`}>{t.socials}</p>
+            <div className="flex gap-2">
+              {socialLinks.map(({ href, icon: Icon, hoverClass, label }) => (
+                <a
                   key={label}
-                  variants={infoItemAnim}
-                  whileHover={{ x: 4 }}
-                  className="flex items-center gap-5 text-stone-300"
-                >
-                  <motion.div
-                    whileHover={{ scale: 1.1 }}
-                    className={`w-12 h-12 shrink-0 rounded-full flex items-center justify-center border ${bgClass || "bg-stone-800"} ${borderClass || "border-stone-700"}`}
-                  >
-                    <Icon size={idx === 0 ? 22 : 20} className={iconColor} />
-                  </motion.div>
-                  {href ? (
-                    <a href={href} target={href.startsWith('http') ? "_blank" : undefined} rel="noopener noreferrer" className={`${hoverColor} transition-colors font-medium break-words min-w-0`}>
-                      {label}
-                    </a>
-                  ) : (
-                    <span className="font-medium break-words min-w-0">{label === "location" ? t.location : label}</span>
-                  )}
-                </motion.div>
-              ))}
-            </div>
-
-            <motion.div variants={infoItemAnim} className="pt-8 border-t border-stone-700/50">
-              <p className="text-sm text-stone-400 mb-4 font-semibold uppercase tracking-wider">{t.socials}</p>
-              <div className="flex gap-4">
-                {socialLinks.map(({ href, icon: Icon, hoverClass, label }) => (
-                  <motion.a
-                    key={label}
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    whileHover={{ scale: 1.15, y: -2 }}
-                    whileTap={{ scale: 0.9 }}
-                    className={`w-10 h-10 bg-stone-800 rounded-full flex items-center justify-center text-stone-300 transition-all ${hoverClass}`}
-                    aria-label={label}
-                  >
-                    <Icon size={20} />
-                  </motion.a>
-                ))}
-              </div>
-            </motion.div>
-          </motion.div>
-          
-          {/* Formulario */}
-          <motion.div
-            {...formAnim}
-            transition={{ duration: 0.7, delay: shouldReduceMotion ? 0 : 0.3, ease: EASE }}
-            className="lg:col-span-3"
-          >
-            {status === 'success' ? (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                className="flex flex-col items-center justify-center h-full py-16 text-center"
-              >
-                <motion.div
-                  animate={{ scale: [1, 1.2, 1] }}
-                  transition={{ duration: 0.6, delay: 0.2 }}
-                >
-                  <FaCheckCircle className="text-green-400 text-6xl mb-6" />
-                </motion.div>
-                <h3 className="text-2xl font-bold text-white mb-2">{t.sentTitle}</h3>
-                <p className="text-stone-400 text-lg">{t.sentText}</p>
-              </motion.div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-6" noValidate>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <label htmlFor="name" className="text-sm font-semibold text-stone-300">{t.name}</label>
-                    <motion.input
-                      whileFocus={{ scale: 1.01 }}
-                      type="text" id="name" name="name"
-                      value={formData.name} onChange={handleChange}
-                      className={`w-full px-4 py-3 bg-stone-900 border rounded-xl text-white focus:outline-none focus:ring-1 transition-colors placeholder:text-stone-600 ${
-                        errores.name
-                          ? 'border-red-500 focus:border-red-500 focus:ring-red-500'
-                          : 'border-stone-700 focus:border-stone-400 focus:ring-stone-400'
-                      }`}
-                      placeholder={t.namePlaceholder}
-                    />
-                    {errores.name && <p className="text-red-400 text-sm mt-1">{errores.name}</p>}
-                    <AnimatePresence>
-                      {jackEgg && (
-                        <motion.p
-                          initial={{ opacity: 0, y: -4 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0 }}
-                          className="text-stone-400 text-xs italic mt-1"
-                        >
-                          {t.jack}
-                        </motion.p>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                  <div className="space-y-2">
-                    <label htmlFor="email" className="text-sm font-semibold text-stone-300">{t.email}</label>
-                    <motion.input
-                      whileFocus={{ scale: 1.01 }}
-                      type="email" id="email" name="email"
-                      value={formData.email} onChange={handleChange}
-                      className={`w-full px-4 py-3 bg-stone-900 border rounded-xl text-white focus:outline-none focus:ring-1 transition-colors placeholder:text-stone-600 ${
-                        errores.email
-                          ? 'border-red-500 focus:border-red-500 focus:ring-red-500'
-                          : 'border-stone-700 focus:border-stone-400 focus:ring-stone-400'
-                      }`}
-                      placeholder="jack.ross@ejemplo.com"
-                    />
-                    {errores.email && <p className="text-red-400 text-sm mt-1">{errores.email}</p>}
-                  </div>
-                </div>
-                
-                <div className="space-y-2">
-                  <label htmlFor="message" className="text-sm font-semibold text-stone-300">{t.message}</label>
-                  <motion.textarea
-                    whileFocus={{ scale: 1.01 }}
-                    id="message" name="message" rows="6"
-                    value={formData.message} onChange={handleChange}
-                    className={`w-full px-4 py-3 bg-stone-900 border rounded-xl text-white focus:outline-none focus:ring-1 transition-colors resize-none placeholder:text-stone-600 ${
-                      errores.message
-                        ? 'border-red-500 focus:border-red-500 focus:ring-red-500'
-                        : 'border-stone-700 focus:border-stone-400 focus:ring-stone-400'
-                    }`}
-                    placeholder={t.messagePlaceholder}
-                  ></motion.textarea>
-                  {errores.message && <p className="text-red-400 text-sm mt-1">{errores.message}</p>}
-                </div>
-                
-                {status === 'error' && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="flex items-center gap-3 bg-red-900/30 border border-red-700/50 text-red-300 px-4 py-3 rounded-xl"
-                  >
-                    <FaExclamationCircle className="shrink-0" />
-                    <p className="text-sm">{t.errSendBefore}<a href="https://wa.me/5492616811044" target="_blank" rel="noopener noreferrer" className="text-green-400 hover:underline">WhatsApp</a>{t.errSendAfter}</p>
-                  </motion.div>
-                )}
-
-                <motion.button
-                  type="submit"
-                  disabled={status === 'loading'}
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.97 }}
-                  className="btn-shine w-full bg-stone-100 hover:bg-white disabled:bg-stone-400 disabled:cursor-not-allowed text-stone-950 px-6 py-4 rounded-xl font-bold transition-all shadow-lg shadow-black/30"
-                >
-                  {status === 'loading' ? (
-                    <span className="inline-flex items-center gap-2">
-                      <motion.span
-                        animate={{ rotate: 360 }}
-                        transition={{ duration: 0.8, repeat: Infinity, ease: "linear" }}
-                        className="inline-block w-4 h-4 border-2 border-stone-950/30 border-t-stone-950 rounded-full"
-                      />
-                      {t.sending}
-                    </span>
-                  ) : t.send}
-                </motion.button>
-              </form>
-            )}
-
-            {status !== 'success' && (
-              <div className="mt-6 text-center">
-                <div className="relative mb-4">
-                  <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-stone-700/50"></div>
-                  </div>
-                  <div className="relative flex justify-center text-sm">
-                    <span className="px-4 bg-stone-800 text-stone-400 font-medium">{t.or}</span>
-                  </div>
-                </div>
-                <motion.a
-                  href="https://wa.me/5492616811044"
+                  href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  whileHover={{ scale: 1.03 }}
-                  whileTap={{ scale: 0.97 }}
-                  className="btn-shine w-full inline-flex items-center justify-center gap-3 bg-green-600 hover:bg-green-500 text-white px-6 py-4 rounded-xl font-bold transition-all shadow-lg shadow-green-900/30"
+                  className={`${BTN_SQUARE} ${hoverClass}`}
+                  aria-label={label}
                 >
-                  <FaWhatsapp size={22} />
+                  <Icon size={20} />
+                </a>
+              ))}
+            </div>
+          </div>
+        </Reveal>
+
+        {/* Formulario */}
+        <Reveal className="min-w-0 lg:col-span-3" delay={0.1}>
+          <Window title={t.formTitle} badge="Formspree">
+            {status === "success" ? (
+              <motion.div
+                role="status"
+                initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                className="flex min-h-80 flex-col items-center justify-center py-12 text-center"
+              >
+                <FaCheckCircle aria-hidden="true" className="mb-6 text-6xl text-green-400" />
+                <h3 className="mb-2 text-2xl font-semibold text-white">{t.sentTitle}</h3>
+                <p className="text-lg text-stone-400">{t.sentText}</p>
+              </motion.div>
+            ) : (
+              <>
+                <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <Field id="name" label={t.name} error={errores.name}>
+                      <input type="text" {...fieldProps("name")} placeholder={t.namePlaceholder} />
+                      <AnimatePresence>
+                        {jackEgg && (
+                          <motion.p
+                            initial={{ opacity: 0, y: -4 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0 }}
+                            className="text-xs italic text-stone-400"
+                          >
+                            {t.jack}
+                          </motion.p>
+                        )}
+                      </AnimatePresence>
+                    </Field>
+                    <Field id="email" label={t.email} error={errores.email}>
+                      <input type="email" {...fieldProps("email")} placeholder="jack.ross@ejemplo.com" />
+                    </Field>
+                  </div>
+
+                  <Field id="message" label={t.message} error={errores.message}>
+                    <textarea rows="6" {...fieldProps("message")} className={`${inputClass(Boolean(errores.message))} resize-none`} placeholder={t.messagePlaceholder} />
+                  </Field>
+
+                  {status === "error" && (
+                    <div role="alert" className="flex items-center gap-3 rounded border border-red-700/50 bg-red-900/30 px-4 py-3 text-red-300">
+                      <FaExclamationCircle aria-hidden="true" className="shrink-0" />
+                      <p className="text-sm">
+                        {t.errSendBefore}
+                        <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="text-green-400 hover:underline">WhatsApp</a>
+                        {t.errSendAfter}
+                      </p>
+                    </div>
+                  )}
+
+                  <button type="submit" disabled={status === "loading"} className={`${BTN_PRIMARY} w-full`}>
+                    {status === "loading" ? (
+                      <>
+                        <span aria-hidden="true" className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-stone-950/30 border-t-stone-950 motion-reduce:animate-none" />
+                        {t.sending}
+                      </>
+                    ) : (
+                      <>
+                        {t.send}
+                        <HiOutlineArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                      </>
+                    )}
+                  </button>
+                </form>
+
+                <p className="my-6 flex items-center gap-4 text-sm text-stone-400 before:h-px before:flex-1 before:bg-stone-700/70 after:h-px after:flex-1 after:bg-stone-700/70">
+                  {t.or}
+                </p>
+                <a
+                  href={WHATSAPP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-shine inline-flex w-full items-center justify-center gap-3 rounded bg-green-600 px-5 py-3 text-sm font-semibold text-[#fff] transition-colors hover:bg-green-500"
+                >
+                  <FaWhatsapp size={20} />
                   {t.whatsapp}
-                </motion.a>
-              </div>
+                </a>
+              </>
             )}
-          </motion.div>
-          
-        </div>
+          </Window>
+        </Reveal>
       </div>
-    </section>
+    </PageShell>
   );
 }

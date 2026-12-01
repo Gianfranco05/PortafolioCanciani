@@ -1,8 +1,11 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { FaRedo, FaGithub } from 'react-icons/fa';
-import { LuArrowLeft, LuInfo } from 'react-icons/lu';
-import { motion, useReducedMotion } from 'framer-motion';
+import { LuInfo } from 'react-icons/lu';
+import DemoLayout from '../../components/lab/DemoLayout';
+import FlowStrip from '../../components/graphics/FlowStrip';
+import Window from '../../components/ui/Window';
+import Metric from '../../components/ui/Metric';
+import { BTN_SECONDARY, CELLS } from '../../components/ui/styles';
 import {
   ATTACKS,
   DBSCAN_EPS,
@@ -13,7 +16,6 @@ import {
   analyze,
   generateWindow,
 } from '../../lib/siemEngine';
-import { EASE } from '../../lib/motion';
 import useLang from '../../i18n/useLang';
 import useDocumentMeta from '../../i18n/useDocumentMeta';
 
@@ -21,8 +23,8 @@ const SIGNAL_KEYS = ["if", "dbscan", "densidad", "lateral"];
 
 const OUTCOME = {
   tp: { bar: "fill-stone-100", badge: "bg-stone-100 text-stone-950 border-stone-100" },
-  fp: { bar: "fill-amber-400", badge: "bg-amber-900/30 text-amber-300 border-amber-700/50" },
-  fn: { bar: "fill-red-400", badge: "bg-red-900/30 text-red-300 border-red-700/50" },
+  fp: { bar: "fill-amber-400", badge: "border-current text-amber-400" },
+  fn: { bar: "fill-red-400", badge: "border-current text-red-400" },
   tn: { bar: "fill-stone-700", badge: "" },
 };
 
@@ -48,6 +50,7 @@ const TEXT = {
     notePost: ", y logs con el formato del simulador de ataques. Isolation Forest y DBSCAN son una implementación propia en JavaScript (el original usa scikit-learn sobre Elasticsearch), así que las métricas pueden diferir levemente de las de la tesis.",
     attacksTitle: "Ataques en la ventana",
     newWindow: "Nueva ventana de tráfico",
+    flowLabel: "Señales del motor",
     scenarioNote: "Siempre hay 96 eventos de tráfico normal (logins diurnos, cron, systemd, DNS). La combinación RU-1 + RU-2 + RU-3 es el escenario de validación de la tesis (~15% anómalo).",
     mEvents: "Eventos analizados",
     mEventsSub: (n) => `${n} son ataques`,
@@ -95,6 +98,7 @@ const TEXT = {
     notePost: ", with logs in the attack simulator's format. Isolation Forest and DBSCAN are a custom JavaScript implementation (the original uses scikit-learn on Elasticsearch), so the metrics may differ slightly from the thesis.",
     attacksTitle: "Attacks in the window",
     newWindow: "New traffic window",
+    flowLabel: "Engine signals",
     scenarioNote: "There are always 96 normal traffic events (daytime logins, cron, systemd, DNS). The RU-1 + RU-2 + RU-3 combination is the thesis validation scenario (~15% anomalous).",
     mEvents: "Events analyzed",
     mEventsSub: (n) => `${n} are attacks`,
@@ -135,7 +139,6 @@ const TEXT = {
 const pct = (v) => `${Math.round(v * 100)}%`;
 
 export default function SiemDemo() {
-  const shouldReduceMotion = useReducedMotion();
   const { lang } = useLang();
   const t = TEXT[lang];
   useDocumentMeta({ title: t.metaTitle, description: t.metaDescription });
@@ -164,174 +167,152 @@ export default function SiemDemo() {
   const toggleAttack = (id) =>
     setAttacks((prev) => (prev.includes(id) ? prev.filter((a) => a !== id) : [...prev, id]));
 
-  const fadeIn = shouldReduceMotion ? {} : { initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 } };
+  const flow = [...SIGNAL_KEYS.map((key) => ({ id: key, label: t.signals[key].label, active: true })), { id: "or", label: "OR", active: true }];
 
   return (
-    <section id="main-content" className="min-h-screen bg-stone-900 pt-28 pb-20">
-      <div className="container mx-auto px-6 max-w-6xl">
-        <motion.div {...fadeIn} transition={{ duration: 0.6, ease: EASE }} className="mb-8">
-          <Link to="/lab" className="inline-flex items-center gap-2 text-sm text-stone-400 hover:text-white transition-colors mb-6">
-            <LuArrowLeft className="text-xs" /> {t.back}
-          </Link>
-          <h1 className="text-3xl md:text-5xl font-extrabold text-white tracking-tight mb-3">
-            {t.title} <span className="text-stone-500">{t.subtitle}</span>
-          </h1>
-          <p className="text-stone-400 max-w-3xl text-lg leading-relaxed">
-            {t.intro}
-          </p>
-        </motion.div>
-
-        <div className="flex items-start gap-3 bg-stone-800/50 border border-stone-700/50 rounded-xl px-5 py-4 mb-8 text-sm text-stone-300">
-          <LuInfo className="mt-0.5 shrink-0 text-stone-400" />
-          <p>
-            {t.notePre}<strong className="text-white">{t.noteStrong}</strong>{t.notePost}
-          </p>
+    <DemoLayout
+      demoId="siem"
+      back={t.back}
+      title={t.title}
+      suffix={t.subtitle}
+      intro={t.intro}
+      flow={<FlowStrip steps={flow} label={t.flowLabel} />}
+      noteIcon={LuInfo}
+      note={
+        <>
+          {t.notePre}<strong className="text-white">{t.noteStrong}</strong>{t.notePost}
+        </>
+      }
+    >
+      {/* Escenario */}
+      <Window
+        title={t.attacksTitle}
+        className="mt-8"
+        footer={
+          <button type="button" onClick={() => setSeed((s) => s + 1)} className={BTN_SECONDARY}>
+            <FaRedo className="text-xs" /> {t.newWindow}
+          </button>
+        }
+      >
+        <div className={`${CELLS} grid-cols-1 sm:grid-cols-2 lg:grid-cols-4`}>
+          {Object.keys(ATTACKS).map((id) => {
+            const on = attacks.includes(id);
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => toggleAttack(id)}
+                aria-pressed={on}
+                className={`p-4 text-left transition-colors ${on ? "bg-stone-100" : "surface hover:bg-stone-800!"}`}
+              >
+                <span className={`mb-1 block text-sm font-semibold ${on ? "text-stone-950" : "text-white"}`}>{t.attackNames[id].label}</span>
+                <span className={`block text-xs leading-relaxed ${on ? "text-stone-700" : "text-stone-400"}`}>{t.attackNames[id].description}</span>
+              </button>
+            );
+          })}
         </div>
+        <p className="mt-4 text-xs text-stone-500">{t.scenarioNote}</p>
+      </Window>
 
-        {/* Escenario */}
-        <div className="bg-stone-800/50 border border-stone-700/50 rounded-2xl p-6 mb-8">
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <h2 className="text-white font-bold">{t.attacksTitle}</h2>
-            <button
-              type="button"
-              onClick={() => setSeed((s) => s + 1)}
-              className="inline-flex items-center gap-2 text-sm bg-stone-900/60 hover:bg-stone-700 border border-stone-700 text-stone-200 px-4 py-2 rounded-lg transition-colors"
-            >
-              <FaRedo className="text-xs" /> {t.newWindow}
-            </button>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {Object.keys(ATTACKS).map((id) => {
-              const on = attacks.includes(id);
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => toggleAttack(id)}
-                  aria-pressed={on}
-                  className={`text-left rounded-xl border p-4 transition-colors ${
-                    on ? "bg-stone-100 border-stone-100" : "bg-stone-900/40 border-stone-700 hover:border-stone-500"
-                  }`}
-                >
-                  <p className={`font-semibold text-sm mb-1 ${on ? "text-stone-950" : "text-white"}`}>{t.attackNames[id].label}</p>
-                  <p className={`text-xs leading-relaxed ${on ? "text-stone-700" : "text-stone-400"}`}>{t.attackNames[id].description}</p>
-                </button>
-              );
-            })}
-          </div>
-          <p className="text-xs text-stone-500 mt-4">
-            {t.scenarioNote}
-          </p>
-        </div>
+      {/* Métricas */}
+      <div className={`${CELLS} mt-6 grid-cols-2 md:grid-cols-4`}>
+        <Metric label={t.mEvents} value={results.length} sub={t.mEventsSub(attackCount)} />
+        <Metric label="Recall" value={attackCount ? pct(metrics.recall) : "—"} sub={t.mRecallSub(metrics.tp, attackCount)} />
+        <Metric label={t.mPrecision} value={metrics.tp + metrics.fp ? pct(metrics.precision) : "—"} sub={t.mPrecisionSub(metrics.fp)} />
+        <Metric label="F1" value={attackCount ? metrics.f1.toFixed(2) : "—"} sub={t.mF1Sub} />
+      </div>
 
-        {/* Métricas */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
-          {[
-            { label: t.mEvents, value: results.length, sub: t.mEventsSub(attackCount) },
-            { label: "Recall", value: attackCount ? pct(metrics.recall) : "—", sub: t.mRecallSub(metrics.tp, attackCount) },
-            { label: t.mPrecision, value: metrics.tp + metrics.fp ? pct(metrics.precision) : "—", sub: t.mPrecisionSub(metrics.fp) },
-            { label: "F1", value: attackCount ? metrics.f1.toFixed(2) : "—", sub: t.mF1Sub },
-          ].map((m) => (
-            <div key={m.label} className="bg-stone-800/50 border border-stone-700/50 rounded-xl p-4">
-              <p className="text-xs uppercase tracking-wider text-stone-500 mb-1">{m.label}</p>
-              <p className="text-3xl font-bold text-white tabular-nums">{m.value}</p>
-              <p className="text-xs text-stone-500 mt-1">{m.sub}</p>
-            </div>
+      {/* Gráfico */}
+      <Window title={t.chartTitle} className="mt-6">
+        <p className="mb-4 text-sm text-stone-400">{t.chartDesc}</p>
+        <svg viewBox={`0 0 ${results.length * 6} 104`} className="h-36 w-full" preserveAspectRatio="none" role="img" aria-label={t.chartAria}>
+          {results.map((r, i) => {
+            const h = barH(scores[i]);
+            return (
+              <rect key={r.id} x={i * 6 + 1} y={104 - h} width={4} height={h} className={OUTCOME[outcomeOf(r)].bar}>
+                <title>{`${t.outcome[outcomeOf(r)]} — ${r.message}`}</title>
+              </rect>
+            );
+          })}
+        </svg>
+        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-stone-400">
+          {["tp", "fp", "fn", "tn"].map((k) => (
+            <span key={k} className="inline-flex items-center gap-2">
+              <svg width="10" height="10" aria-hidden="true"><rect width="10" height="10" rx="2" className={OUTCOME[k].bar} /></svg>
+              {t.outcome[k]}
+            </span>
           ))}
         </div>
+      </Window>
 
-        {/* Gráfico */}
-        <div className="bg-stone-800/50 border border-stone-700/50 rounded-2xl p-6 mb-8">
-          <h2 className="text-white font-bold mb-1">{t.chartTitle}</h2>
-          <p className="text-sm text-stone-400 mb-5">{t.chartDesc}</p>
-          <svg viewBox={`0 0 ${results.length * 6} 104`} className="w-full h-32" preserveAspectRatio="none" role="img" aria-label={t.chartAria}>
-            {results.map((r, i) => {
-              const h = barH(scores[i]);
-              return (
-                <rect key={r.id} x={i * 6 + 1} y={104 - h} width={4} height={h} rx={1} className={OUTCOME[outcomeOf(r)].bar}>
-                  <title>{`${t.outcome[outcomeOf(r)]} — ${r.message}`}</title>
-                </rect>
-              );
-            })}
-          </svg>
-          <div className="flex flex-wrap gap-x-5 gap-y-2 mt-4 text-xs text-stone-400">
-            {["tp", "fp", "fn", "tn"].map((k) => (
-              <span key={k} className="inline-flex items-center gap-2">
-                <svg width="10" height="10" aria-hidden="true"><rect width="10" height="10" rx="2" className={OUTCOME[k].bar} /></svg>
-                {t.outcome[k]}
-              </span>
-            ))}
-          </div>
+      <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_2fr]">
+        {/* Señales */}
+        <div className="min-w-0 space-y-6">
+          <Window title={t.signalsTitle}>
+            <ul className="space-y-4">
+              {SIGNAL_KEYS.map((key) => (
+                <li key={key}>
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="text-sm font-semibold text-white">{t.signals[key].label}</span>
+                    <span className="text-xl font-light tabular-nums text-white">{bySignal[key]}</span>
+                  </div>
+                  <p className="text-xs text-stone-500">{signalHelp[key]}</p>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-4 border-t border-stone-700/70 pt-4 text-xs text-stone-400">
+              {t.orPre}<strong className="text-stone-200">{t.orStrong}</strong>{t.orPost}
+            </p>
+          </Window>
+
+          <Window title={t.fpTitle}>
+            <p className="text-sm leading-relaxed text-stone-400">
+              {t.fpP1(IF_CONTAMINATION, pct(IF_CONTAMINATION))}{" "}
+              {t.fpP2}{" "}
+              {t.fpP3}
+            </p>
+            <a
+              href="https://github.com/Gianfranco05/Tesis_SiemInteligenteMachineLearning_Canciani"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${BTN_SECONDARY} mt-4`}
+            >
+              <FaGithub /> {t.original}
+            </a>
+          </Window>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Señales */}
-          <div className="space-y-4">
-            <div className="bg-stone-800/50 border border-stone-700/50 rounded-xl p-5">
-              <h2 className="text-white font-bold mb-4">{t.signalsTitle}</h2>
-              <ul className="space-y-4">
-                {SIGNAL_KEYS.map((key) => (
-                  <li key={key}>
-                    <div className="flex items-baseline justify-between gap-3">
-                      <span className="text-sm text-white font-medium">{t.signals[key].label}</span>
-                      <span className="text-lg font-bold text-white tabular-nums">{bySignal[key]}</span>
+        {/* Eventos marcados */}
+        <Window
+          title={
+            <>
+              {t.flaggedTitle} <span className="font-normal text-stone-500">({flagged.length})</span>
+            </>
+          }
+        >
+          {flagged.length === 0 ? (
+            <p className="text-sm text-stone-500">{t.noneFlagged}</p>
+          ) : (
+            <ul tabIndex={0} aria-label={t.flaggedTitle} className="max-h-[34rem] space-y-2 overflow-y-auto pr-1">
+              {flagged.map((r) => {
+                const o = outcomeOf(r);
+                return (
+                  <li key={r.id} className="rounded border border-stone-700/70 bg-stone-950 p-3">
+                    <div className="mb-1.5 flex flex-wrap items-center gap-2">
+                      <span className={`rounded border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider ${OUTCOME[o].badge}`}>{t.outcome[o]}</span>
+                      {r.attack && <span className="text-[11px] text-stone-400">{t.attackNames[r.attack].label.split(" · ")[0]}</span>}
+                      {SIGNAL_KEYS.filter((key) => r.signals[key]).map((key) => (
+                        <span key={key} className="rounded border border-stone-700/70 px-2 py-0.5 font-mono text-[11px] text-stone-300">{t.signals[key].label}</span>
+                      ))}
                     </div>
-                    <p className="text-xs text-stone-500">{signalHelp[key]}</p>
+                    <p className="break-all font-mono text-xs text-stone-400">{r.message}</p>
                   </li>
-                ))}
-              </ul>
-              <p className="text-xs text-stone-400 mt-5 pt-4 border-t border-stone-700/50">
-                {t.orPre}<strong className="text-stone-200">{t.orStrong}</strong>{t.orPost}
-              </p>
-            </div>
-
-            <div className="bg-stone-800/30 border border-stone-700/40 rounded-xl p-5">
-              <h3 className="text-white font-bold mb-2">{t.fpTitle}</h3>
-              <p className="text-sm text-stone-400 leading-relaxed">
-                {t.fpP1(IF_CONTAMINATION, pct(IF_CONTAMINATION))}{" "}
-                {t.fpP2}{" "}
-                {t.fpP3}
-              </p>
-              <a
-                href="https://github.com/Gianfranco05/Tesis_SiemInteligenteMachineLearning_Canciani"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 mt-4 text-sm text-stone-300 hover:text-white transition-colors"
-              >
-                <FaGithub /> {t.original}
-              </a>
-            </div>
-          </div>
-
-          {/* Eventos marcados */}
-          <div className="lg:col-span-2 bg-stone-800/50 border border-stone-700/50 rounded-xl p-5">
-            <h2 className="text-white font-bold mb-4">
-              {t.flaggedTitle} <span className="text-stone-500 font-normal">({flagged.length})</span>
-            </h2>
-            {flagged.length === 0 ? (
-              <p className="text-sm text-stone-500">{t.noneFlagged}</p>
-            ) : (
-              <ul className="space-y-2 max-h-[34rem] overflow-y-auto pr-1">
-                {flagged.map((r) => {
-                  const o = outcomeOf(r);
-                  return (
-                    <li key={r.id} className="bg-stone-900/50 border border-stone-700/50 rounded-lg p-3">
-                      <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                        <span className={`text-[11px] font-semibold border rounded px-2 py-0.5 ${OUTCOME[o].badge}`}>{t.outcome[o]}</span>
-                        {r.attack && <span className="text-[11px] text-stone-400">{t.attackNames[r.attack].label.split(" · ")[0]}</span>}
-                        {SIGNAL_KEYS.filter((key) => r.signals[key]).map((key) => (
-                          <span key={key} className="text-[11px] bg-stone-800 border border-stone-600 text-stone-300 rounded px-2 py-0.5">{t.signals[key].label}</span>
-                        ))}
-                      </div>
-                      <p className="text-xs font-mono text-stone-400 break-all">{r.message}</p>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </div>
-        </div>
+                );
+              })}
+            </ul>
+          )}
+        </Window>
       </div>
-    </section>
+    </DemoLayout>
   );
 }

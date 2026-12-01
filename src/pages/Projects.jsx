@@ -1,25 +1,41 @@
-import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { FaGithub, FaExternalLinkAlt, FaPlay } from 'react-icons/fa';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import projects from '../data/projects';
-import { EASE, fadeUp, staggerContainer, handleSpotlightMove } from '../lib/motion';
-import useLang from '../i18n/useLang';
-import tr from '../i18n/tr';
-import useDocumentMeta from '../i18n/useDocumentMeta';
+import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { FaGithub, FaExternalLinkAlt, FaPlay } from "react-icons/fa";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import PageShell from "../components/ui/PageShell";
+import PageHeader from "../components/ui/PageHeader";
+import StatsBand from "../components/ui/StatsBand";
+import Reveal from "../components/ui/Reveal";
+import Chips from "../components/ui/Chips";
+import MockFrame from "../components/ui/MockFrame";
+import ContactCta from "../components/ui/ContactCta";
+import NodeGraph from "../components/graphics/NodeGraph";
+import FaceMock from "../components/graphics/FaceMock";
+import SyncTuneMock from "../components/graphics/SyncTuneMock";
+import SiemMock from "../components/graphics/SiemMock";
+import { BTN_PRIMARY, BTN_SECONDARY, CONTAINER, EYEBROW, SECTION, toggleClass } from "../components/ui/styles";
+import projects from "../data/projects";
+import { projectsGraph } from "../data/graphs";
+import useLang from "../i18n/useLang";
+import tr from "../i18n/tr";
+import useDocumentMeta from "../i18n/useDocumentMeta";
 
 const TEXT = {
   es: {
     metaTitle: "Proyectos",
     metaDescription: "Proyectos de Gianfranco Canciani: reconocimiento facial, SyncTune (YouTube a Spotify), SIEM con machine learning y ecommerce con Java y FastAPI.",
+    eyebrow: "Código y producto",
     title: "Proyectos Destacados",
     subtitle: "Una selección de mis trabajos recientes enfocados en automatización, APIs, machine learning y desarrollo backend.",
+    stats: { projects: "proyectos", tech: "tecnologías", demos: "con demo en vivo", code: "con código público" },
     filterLabel: "Filtrar por tecnología",
     all: "Todos",
     count: (n, total) => `${n} de ${total} proyectos`,
     clear: "Quitar filtro",
     empty: "Ningún proyecto usa esa tecnología.",
     captureOf: (name) => `Portada de ${name}`,
+    illustration: "ilustración",
+    cover: "portada",
     tryDemo: "Probar demo",
     viewDemo: "Ver Demo",
     viewCode: "Ver Código",
@@ -28,14 +44,18 @@ const TEXT = {
   en: {
     metaTitle: "Projects",
     metaDescription: "Projects by Gianfranco Canciani: face recognition, SyncTune (YouTube to Spotify), an ML-powered SIEM and Java/FastAPI e-commerce platforms.",
+    eyebrow: "Code and product",
     title: "Featured Projects",
     subtitle: "A selection of my recent work focused on automation, APIs, machine learning and backend development.",
+    stats: { projects: "projects", tech: "technologies", demos: "with a live demo", code: "with public code" },
     filterLabel: "Filter by technology",
     all: "All",
     count: (n, total) => `${n} of ${total} projects`,
     clear: "Clear filter",
     empty: "No project uses that technology.",
     captureOf: (name) => `Cover of ${name}`,
+    illustration: "illustration",
+    cover: "cover",
     tryDemo: "Try demo",
     viewDemo: "View Demo",
     viewCode: "View Code",
@@ -43,11 +63,71 @@ const TEXT = {
   },
 };
 
-// Tecnologías que se ofrecen como filtro (las más relevantes; el resto sigue visible en cada tarjeta).
+// Tecnologías que se ofrecen como filtro (las más relevantes; el resto sigue visible en cada proyecto).
 const FILTERS = ["Python", "Java", "React", "React Native", "TypeScript", "FastAPI", "Spring Boot", "PostgreSQL", "Docker"];
 
+// Proyectos con maqueta propia; el resto muestra su portada.
+const MOCKS = { "detector-rostros": FaceMock, synctune: SyncTuneMock, "siem-ml": SiemMock };
+
+const STATS = [
+  { id: "projects", value: projects.length },
+  { id: "tech", value: new Set(projects.flatMap((p) => p.tech)).size },
+  { id: "demos", value: projects.filter((p) => p.demoUrl).length },
+  { id: "code", value: projects.filter((p) => p.repoUrl || p.repos).length },
+];
+
+function Actions({ project, t }) {
+  const { demoUrl, repos, repoUrl } = project;
+  const external = { target: "_blank", rel: "noopener noreferrer" };
+
+  return (
+    <div className="mt-6 flex flex-col sm:flex-row sm:flex-wrap gap-3">
+      {demoUrl?.startsWith("/") && (
+        <Link to={demoUrl} className={BTN_PRIMARY}>
+          <FaPlay className="text-xs" /> {t.tryDemo}
+        </Link>
+      )}
+      {demoUrl && !demoUrl.startsWith("/") && (
+        <a href={demoUrl} {...external} className={BTN_PRIMARY}>
+          <FaExternalLinkAlt className="text-xs" /> {t.viewDemo}
+        </a>
+      )}
+      {repos ? (
+        repos.map((repo) => (
+          <a key={repo.url} href={repo.url} {...external} className={BTN_SECONDARY}>
+            <FaGithub /> {repo.label}
+          </a>
+        ))
+      ) : repoUrl ? (
+        <a href={repoUrl} {...external} className={BTN_SECONDARY}>
+          <FaGithub /> {t.viewCode}
+        </a>
+      ) : (
+        <span className="inline-flex cursor-default items-center justify-center gap-2 rounded border border-stone-700 px-5 py-3 text-sm font-semibold text-stone-500">
+          <FaGithub /> {t.repoSoon}
+        </span>
+      )}
+    </div>
+  );
+}
+
+function Visual({ project, lang, t }) {
+  const Mock = MOCKS[project.id];
+  if (Mock) return <Mock lang={lang} badge={t.illustration} />;
+  return (
+    <MockFrame title={project.id} badge={t.cover} decorative={false} flush>
+      <img
+        src={project.image}
+        alt={t.captureOf(tr(project.name, lang))}
+        loading="lazy"
+        className="block w-full aspect-[16/10] object-cover"
+      />
+    </MockFrame>
+  );
+}
+
 export default function Projects() {
-  const shouldReduceMotion = useReducedMotion();
+  const reduce = useReducedMotion();
   const { lang } = useLang();
   const t = TEXT[lang];
   useDocumentMeta({ title: t.metaTitle, description: t.metaDescription });
@@ -56,183 +136,81 @@ export default function Projects() {
     () => (filter ? projects.filter((p) => p.tech.includes(filter)) : projects),
     [filter],
   );
-
-  const containerVariants = staggerContainer(shouldReduceMotion, 0.12);
-  const itemVariants = fadeUp(shouldReduceMotion, 36);
-
-  const titleAnim = shouldReduceMotion
-    ? {}
-    : { initial: { opacity: 0, y: 20 }, animate: { opacity: 1, y: 0 } };
+  const total = String(projects.length).padStart(2, "0");
 
   return (
-    <section id="main-content" className="min-h-screen bg-stone-900 pt-32 pb-20">
-      <div className="container mx-auto px-6 max-w-7xl">
-        <motion.div
-          {...titleAnim}
-          transition={{ duration: 0.7, ease: EASE }}
-          className="text-center mb-16"
-        >
-          <h2 className="text-4xl md:text-5xl font-extrabold text-white mb-4 tracking-tight">
-            {t.title}
-          </h2>
-          <motion.div
-            initial={{ width: 0 }}
-            animate={{ width: "6rem" }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            className="h-1 bg-gradient-to-r from-stone-500 to-stone-200 mx-auto rounded-full mb-6"
-          />
-          <p className="text-stone-400 max-w-2xl mx-auto text-lg">
-            {t.subtitle}
-          </p>
-        </motion.div>
+    <PageShell>
+      <PageHeader
+        eyebrow={t.eyebrow}
+        title={t.title}
+        lead={t.subtitle}
+        art={<NodeGraph {...projectsGraph} lang={lang} />}
+      />
 
-        {/* Filtro por tecnología */}
-        <div className="mb-10">
-          <div role="group" aria-label={t.filterLabel} className="flex flex-wrap justify-center gap-2">
-            {[null, ...FILTERS].map((tech) => {
-              const active = filter === tech;
-              return (
-                <button
-                  key={tech ?? "all"}
-                  type="button"
-                  onClick={() => setFilter(tech)}
-                  aria-pressed={active}
-                  className={`px-4 py-1.5 rounded-full text-sm font-medium border transition-colors ${
-                    active
-                      ? "bg-stone-100 text-stone-950 border-stone-100"
-                      : "bg-stone-800/60 text-stone-300 border-stone-700 hover:border-stone-400 hover:text-white"
-                  }`}
-                >
-                  {tech ?? t.all}
-                </button>
-              );
-            })}
-          </div>
-          <p className="text-center text-xs text-stone-500 mt-4" aria-live="polite">
-            {filter ? (
-              <>
-                {t.count(visible.length, projects.length)} ·{" "}
-                <button type="button" onClick={() => setFilter(null)} className="underline underline-offset-2 hover:text-stone-300">
-                  {t.clear}
-                </button>
-              </>
-            ) : (
-              ""
-            )}
-          </p>
-        </div>
-        
-        <motion.div 
-          variants={containerVariants}
-          initial="hidden"
-          animate="show"
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
-        >
-          <AnimatePresence mode="popLayout">
-          {visible.map((proj) => (
-            <motion.div
-              layout={!shouldReduceMotion}
-              variants={itemVariants}
-              exit={shouldReduceMotion ? undefined : { opacity: 0, scale: 0.95 }}
-              key={proj.id}
-              onMouseMove={handleSpotlightMove}
-              whileHover={shouldReduceMotion ? {} : { y: -8, borderColor: "rgba(255, 255, 255, 0.25)" }}
-              transition={{ type: "spring", stiffness: 400, damping: 20 }}
-              className="spotlight bg-stone-800 rounded-2xl overflow-hidden border border-stone-700/50 flex flex-col group hover:shadow-2xl hover:shadow-black/50 transition-shadow duration-500"
-            >
-              <div className="relative overflow-hidden">
-                <img 
-                  src={proj.image} 
-                  alt={t.captureOf(tr(proj.name, lang))} 
-                  loading="lazy"
-                  className="w-full h-56 object-cover object-top transform group-hover:scale-105 transition-transform duration-500" 
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-stone-900/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-              </div>
-               
-              <div className="p-8 flex flex-col grow">
-                <h3 className="text-2xl font-bold text-white mb-3 group-hover:text-stone-300 transition-colors">{tr(proj.name, lang)}</h3>
-                <p className="text-stone-400 mb-6 grow leading-relaxed">{tr(proj.description, lang)}</p>
-                
-                <div className="flex flex-wrap gap-2 mb-8">
-                  {proj.tech.map((tag) => (
-                    <motion.span 
-                      key={tag}
-                      whileHover={{ scale: 1.1, backgroundColor: "rgba(255, 255, 255, 0.10)", borderColor: "rgba(255, 255, 255, 0.3)" }}
-                      className="bg-stone-900/50 border border-stone-600 text-stone-300 text-xs font-medium px-3 py-1 rounded-full cursor-default"
-                    >
-                      {tag}
-                    </motion.span>
-                  ))}
-                </div>
-                
-                <div className="mt-auto flex flex-wrap gap-3">
-                  {proj.demoUrl && proj.demoUrl.startsWith("/") && (
-                    <Link
-                      to={proj.demoUrl}
-                      className="btn-shine flex-1 inline-flex items-center justify-center gap-2 whitespace-nowrap bg-stone-100 hover:bg-white text-stone-950 px-4 py-2.5 rounded-lg font-medium transition-colors"
-                    >
-                      <FaPlay className="text-xs" /> {t.tryDemo}
-                    </Link>
-                  )}
-                  {proj.demoUrl && !proj.demoUrl.startsWith("/") && (
-                    <motion.a
-                      href={proj.demoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      whileHover={{ scale: 1.03 }}
-                      whileTap={{ scale: 0.97 }}
-                      className="btn-shine flex-1 inline-flex items-center justify-center gap-2 whitespace-nowrap bg-stone-100 hover:bg-white text-stone-950 px-4 py-2.5 rounded-lg font-medium transition-colors"
-                    >
-                      <FaExternalLinkAlt className="text-xs" /> {t.viewDemo}
-                    </motion.a>
-                  )}
-
-                  {proj.repos ? (
-                    proj.repos.map((repo) => (
-                      <motion.a
-                        key={repo.url}
-                        href={repo.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        whileHover={{ scale: 1.03 }}
-                        whileTap={{ scale: 0.97 }}
-                        className="flex-1 inline-flex items-center justify-center gap-2 whitespace-nowrap bg-stone-700 hover:bg-stone-600 text-white px-4 py-2.5 rounded-lg font-medium transition-colors"
-                      >
-                        <FaGithub /> {repo.label}
-                      </motion.a>
-                    ))
-                  ) : proj.repoUrl ? (
-                    <motion.a
-                      href={proj.repoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      whileHover={{ scale: 1.03 }}
-                      whileTap={{ scale: 0.97 }}
-                      className={`inline-flex items-center justify-center gap-2 whitespace-nowrap bg-stone-700 hover:bg-stone-600 text-white px-4 py-2.5 rounded-lg font-medium transition-colors ${
-                        proj.demoUrl ? "flex-1" : "w-full"
-                      }`}
-                    >
-                      <FaGithub /> {t.viewCode}
-                    </motion.a>
-                  ) : (
-                    <span
-                      className={`inline-flex items-center justify-center gap-2 whitespace-nowrap bg-stone-900/50 border border-stone-700/50 text-stone-500 px-4 py-2.5 rounded-lg font-medium cursor-default ${
-                        proj.demoUrl ? "flex-1" : "w-full"
-                      }`}
-                    >
-                      <FaGithub /> {t.repoSoon}
-                    </span>
-                  )}
-                </div>
-              </div>
-            </motion.div>
-          ))}
-          </AnimatePresence>
-        </motion.div>
-
-        {visible.length === 0 && <p className="text-center text-stone-500 mt-10">{t.empty}</p>}
+      <div className="mt-16">
+        <StatsBand items={STATS.map((s) => ({ ...s, label: t.stats[s.id] }))} />
       </div>
-    </section>
+
+      <section className={`${CONTAINER} mt-16`}>
+        {/* Filtro por tecnología */}
+        <div role="group" aria-label={t.filterLabel} className="flex flex-wrap justify-center gap-2">
+          {[null, ...FILTERS].map((tech) => (
+            <button
+              key={tech ?? "all"}
+              type="button"
+              onClick={() => setFilter(tech)}
+              aria-pressed={filter === tech}
+              className={toggleClass(filter === tech)}
+            >
+              {tech ?? t.all}
+            </button>
+          ))}
+        </div>
+        <p className="mt-3 min-h-5 text-center text-xs text-stone-500" aria-live="polite">
+          {filter && (
+            <>
+              {t.count(visible.length, projects.length)} ·{" "}
+              <button type="button" onClick={() => setFilter(null)} className="underline underline-offset-2 hover:text-stone-300">
+                {t.clear}
+              </button>
+            </>
+          )}
+        </p>
+
+        <div className="relative mt-12 space-y-20">
+          <AnimatePresence mode="popLayout" initial={false}>
+            {visible.map((project, i) => (
+              <motion.article
+                key={project.id}
+                layout={reduce ? false : "position"}
+                exit={reduce ? undefined : { opacity: 0, scale: 0.97 }}
+                transition={{ duration: 0.35 }}
+              >
+                <Reveal className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+                  <div className={`min-w-0 ${i % 2 === 1 ? "lg:order-2" : ""}`}>
+                    <p className={`mb-3 ${EYEBROW}`}>
+                      {String(projects.indexOf(project) + 1).padStart(2, "0")} / {total}
+                    </p>
+                    <h2 className="text-3xl lg:text-4xl font-light leading-tight text-white">{tr(project.name, lang)}</h2>
+                    <p className="mt-4 leading-relaxed text-stone-400">{tr(project.description, lang)}</p>
+                    <Chips items={project.tech} lang={lang} className="mt-4" />
+                    <Actions project={project} t={t} />
+                  </div>
+                  <div className="min-w-0">
+                    <Visual project={project} lang={lang} t={t} />
+                  </div>
+                </Reveal>
+              </motion.article>
+            ))}
+          </AnimatePresence>
+        </div>
+
+        {visible.length === 0 && <p className="mt-10 text-center text-stone-500">{t.empty}</p>}
+      </section>
+
+      <div className={SECTION}>
+        <ContactCta />
+      </div>
+    </PageShell>
   );
 }

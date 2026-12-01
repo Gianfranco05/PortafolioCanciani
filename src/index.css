@@ -186,7 +186,8 @@ html[data-theme="paper"] ::-webkit-scrollbar-thumb {
 html[data-theme="paper"] * {
   scrollbar-color: #b3a27d #f3ead2;
 }
-html[data-theme="paper"] :is(h1, h2, h3) {
+/* Las etiquetas chicas (.ui-label) quedan en la letra normal: manuscritas no se leen */
+html[data-theme="paper"] :is(h1, h2, h3):not(.ui-label) {
   font-family: "Caveat", "Segoe Print", "Bradley Hand", cursive;
   font-weight: 700;
   letter-spacing: 0;
@@ -195,7 +196,7 @@ html[data-theme="paper"] .spotlight::before {
   background: radial-gradient(360px circle at var(--x, 50%) var(--y, 50%), rgba(120, 90, 30, 0.10), transparent 70%);
 }
 
-/* ───────── Inicio: grilla, superficies y gráficos animados ───────── */
+/* ───────── Grilla, superficies y gráficos animados ───────── */
 .home-grid {
   background-image:
     linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
@@ -244,6 +245,15 @@ html[data-theme="paper"] .surface {
   to { transform: translateX(-50%); }
 }
 
+/* Brillo que recorre los pasos de las demos */
+.flow-sweep {
+  transform: translateX(-100%);
+  animation: flow-sweep 3.5s linear infinite;
+}
+@keyframes flow-sweep {
+  to { transform: translateX(100%); }
+}
+
 /* Maquetas y mosaico del Lab */
 .scan-line {
   animation: scan 3.5s ease-in-out infinite alternate;
@@ -277,7 +287,8 @@ html[data-theme="paper"] .surface {
 @media (prefers-reduced-motion: reduce) {
   .graph-flow,
   .loop-run,
-  .scan-line {
+  .scan-line,
+  .flow-sweep {
     display: none;
   }
   .marquee-track,

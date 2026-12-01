@@ -1,4 +1,4 @@
-import MockFrame from "./MockFrame";
+import MockFrame from "../ui/MockFrame";
 
 const TEXT = {
   es: { title: "Cámara en vivo", tag: "persona registrada", blink: "Parpadeo (liveness)", detected: "detectado", attendance: "Asistencia · entrada" },

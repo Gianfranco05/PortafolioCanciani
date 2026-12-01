@@ -1,6 +1,10 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { FaHome } from "react-icons/fa";
 import { motion, useReducedMotion } from "framer-motion";
+import PageShell from "../components/ui/PageShell";
+import NodeGraph from "../components/graphics/NodeGraph";
+import { BTN_PRIMARY, CONTAINER, EYEBROW } from "../components/ui/styles";
+import { notFoundGraph } from "../data/graphs";
 import { EASE } from "../lib/motion";
 import useLang from "../i18n/useLang";
 import useDocumentMeta from "../i18n/useDocumentMeta";
@@ -23,56 +27,34 @@ const TEXT = {
 };
 
 export default function NotFound() {
-  const shouldReduceMotion = useReducedMotion();
+  const reduce = useReducedMotion();
+  const { pathname } = useLocation();
   const { lang } = useLang();
   const t = TEXT[lang];
   useDocumentMeta({ title: t.metaTitle, description: t.metaDescription });
 
-  const anim = shouldReduceMotion
+  const enter = reduce
     ? {}
-    : {
-        initial: { opacity: 0, y: 30 },
-        animate: { opacity: 1, y: 0 },
-      };
+    : { initial: { opacity: 0, y: 24 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.7, ease: EASE } };
 
   return (
-    <section
-      id="main-content"
-      className="min-h-screen flex items-center justify-center bg-stone-900 pt-28 pb-12"
-    >
-      <div className="container mx-auto px-6 text-center">
-        <motion.div {...anim} transition={{ duration: 0.7, ease: EASE }}>
-          <motion.span
-            animate={shouldReduceMotion ? {} : { scale: [1, 1.05, 1] }}
-            transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-            className="inline-block text-9xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-stone-300 via-stone-100 to-white select-none"
-          >
-            404
-          </motion.span>
-
-          <h1 className="text-3xl md:text-4xl font-bold text-white mt-6 mb-4">
-            {t.title}
-          </h1>
-
-          <p className="text-stone-400 text-lg max-w-md mx-auto mb-10 leading-relaxed">
-            {t.text}
-          </p>
-
-          <motion.div
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            className="inline-block"
-          >
-            <Link
-              to="/"
-              className="btn-shine inline-flex items-center gap-3 bg-stone-100 hover:bg-white text-stone-950 px-8 py-4 rounded-xl font-medium transition-all shadow-lg shadow-black/30"
-            >
-              <FaHome />
-              {t.back}
-            </Link>
-          </motion.div>
-        </motion.div>
-      </div>
-    </section>
+    <PageShell>
+      <motion.div {...enter} className={`${CONTAINER} text-center`}>
+        <NodeGraph {...notFoundGraph} lang={lang} className="mb-8 aspect-[4/3] sm:aspect-[16/7] sm:max-w-[640px]!" />
+        <p className={`mb-3 ${EYEBROW}`}>Error 404</p>
+        <h1 className="text-4xl lg:text-6xl font-light leading-tight tracking-tight text-white">{t.title}</h1>
+        <p className="mx-auto mt-4 max-w-md text-lg leading-relaxed text-stone-400">{t.text}</p>
+        {/* Línea de terminal: colores fijos en ambos temas, como la terminal escondida */}
+        <p className="mx-auto mt-6 inline-block max-w-full break-all rounded border border-[#1f3d27] bg-[#0a0e0b] px-4 py-3 text-left font-mono text-[13px] text-[#9be7a8]">
+          GET {pathname} → <span className="text-[#f87171]">404</span>
+        </p>
+        <div className="mt-8">
+          <Link to="/" className={BTN_PRIMARY}>
+            <FaHome />
+            {t.back}
+          </Link>
+        </div>
+      </motion.div>
+    </PageShell>
   );
 }

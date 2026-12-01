@@ -55,6 +55,7 @@ mi-portafolio/
     │   ├── experience.js         # 2 roles de experiencia laboral
     │   ├── lab.js                # Demos del Lab (usado por Lab.jsx y el Inicio)
     │   ├── home.js               # Textos y datos del Inicio (cifras derivadas, nodos del grafo, ciclo de trabajo)
+    │   ├── graphs.js             # Nodos y trazos de los gráficos de encabezado de cada página
     │   └── synctuneCatalog.js    # Catálogo de ejemplo + títulos para la demo de SyncTune
     ├── i18n/                     # Idioma ES/EN: LanguageProvider, useLang, tr(), useDocumentMeta
     ├── lib/
@@ -67,8 +68,12 @@ mi-portafolio/
     │   ├── theme.js / useTheme.js # Tema oscuro/papel (data-theme en <html>, localStorage `theme`)
     │   ├── quotes.js / consoleEgg.js  # Easter eggs
     ├── components/
-    │   ├── home/                 # Secciones del Inicio: Hero + HeroGraph, StatsBand, TechMarquee, FeatureProjects + maquetas,
-    │   │                         # WorkCycle, SkillGrid, LabBento + SortBars, ContactCta, Reveal
+    │   ├── home/                 # Secciones del Inicio: Hero + HeroGraph, TechMarquee, FeatureProjects, WorkCycle,
+    │   │                         # SkillGrid, LabBento
+    │   ├── ui/                   # Piezas comunes: PageShell, PageHeader, Window, MockFrame, Metric, Chips, StatsBand,
+    │   │                         # ContactCta, Reveal y styles.js (clases compartidas)
+    │   ├── graphics/             # Gráficos decorativos: NodeGraph, FlowStrip, DemoArt, SortBars y maquetas de proyectos
+    │   ├── lab/DemoLayout.jsx    # Estructura común de las páginas de demo
     │   ├── Navbar.jsx            # Navbar fijo con scroll detection + hamburger mobile
     │   ├── Footer.jsx            # Footer con año dinámico + links + redes sociales
     │   ├── ErrorBoundary.jsx     # Error Boundary (class component) con fallback UI
@@ -81,7 +86,7 @@ mi-portafolio/
     │   └── useScrollToTop.js     # Custom hook: scroll to top al cambiar de ruta
     └── pages/
         ├── Home.jsx              # Compone las secciones de components/home/ y PaperSection
-        ├── Projects.jsx          # Grid de 7 proyectos con animaciones stagger
+        ├── Projects.jsx          # 7 proyectos en bloques alternados, con filtro por tecnología
         ├── Experience.jsx        # Timeline de experiencia laboral (docencia y tutoría)
         ├── Lab.jsx               # Índice de demos interactivas (datos en src/data/lab.js)
         ├── lab/FaceTrackDemo.jsx # Demo MediaPipe: landmarks, parpadeo, liveness (webcam o foto)
@@ -129,7 +134,7 @@ src/main.jsx
 - **Data flow**: Datos de proyectos en `src/data/projects.js` y de experiencia en `src/data/experience.js`, importados por `Projects.jsx` y `Experience.jsx` respectivamente. Sin llamadas API externas.
 - **Estilos**: 100% Tailwind utility classes. CSS global solo en `index.css` (skip-link, scrollbar, body defaults).
 - **Formulario**: Estado React con `useState` + validación client-side + estados `idle | loading | success | error`. Submit vía `fetch` a Formspree (ID: `xeedoklk`). Fallback con botón de WhatsApp.
-- **Animaciones**: Framer Motion con `useReducedMotion` (respeta `prefers-reduced-motion`). `AnimatePresence` para transiciones entre rutas. Stagger children en grid de proyectos.
+- **Animaciones**: Framer Motion con `useReducedMotion` (respeta `prefers-reduced-motion`). `AnimatePresence` para transiciones entre rutas y al filtrar proyectos; `Reveal` para las entradas al hacer scroll.
 - **Accesibilidad**: Skip-link al contenido principal, `aria-label` en botones, `aria-expanded` en menú mobile, `loading="lazy"` en imágenes.
 - **SEO**: Meta tags (description, keywords, OG, Twitter Cards) + JSON-LD Structured Data (Schema.org Person) en `index.html`.
 - **Error handling**: `ErrorBoundary` (class component) con `getDerivedStateFromError` y `componentDidCatch`. Fallback UI con botón de recarga.
@@ -162,6 +167,7 @@ src/main.jsx
 - **Idioma**: `src/i18n/LanguageProvider.jsx` guarda la elección en `localStorage` (`lang`); sin elección usa el idioma del navegador (`es*` → español, otro → inglés). Los class components (ErrorBoundary) leen `document.documentElement.lang`.
 - **Inicio**: las secciones viven en `src/components/home/` y sus textos en `src/data/home.js`. Las cifras se calculan desde los datos (no escribir números a mano). Las maquetas de proyectos son ilustraciones (`aria-hidden`). Las animaciones CSS están en `index.css` (clases `graph-flow`, `loop-run`, `marquee-track`, etc.) con su regla de `prefers-reduced-motion`. La guía visual aprobada está en `design-system/`.
 - **Modo papel**: `html[data-theme="paper"]` en `index.css` redefine las variables de Tailwind (`--color-stone-*`, `--color-white`); por eso los componentes usan siempre las clases `stone-*`/`white` y NO colores hex sueltos (salvo la hoja de PaperSection y la terminal, que son fijas a propósito). Los colores de estado (green/red/amber 300-400) se oscurecen en ese bloque; si se usa otro color de acento sobre fondo claro, agregarlo ahí. La fuente Caveat se carga bajo demanda (`loadHandFont`).
+- **Estética común**: toda página usa `PageShell` (fondo con grilla) y las demos usan `DemoLayout`. Encabezados con `PageHeader`; paneles con `Window`; grillas de celdas con `CELLS` + clase `surface`; botones, rótulos y campos desde `components/ui/styles.js`. Reutilizar esas piezas antes de crear clases nuevas. Un título chico (`h2`/`h3`) lleva la clase `ui-label` para que el modo papel no lo pase a letra manuscrita.
 - **Terminal**: nuevos comandos van en el `switch` de `HiddenTerminal.jsx` y en `COMMANDS` (autocompletar); todo texto en el diccionario `TEXT` ES/EN.
 - **Filtro de proyectos**: chips por tecnología en `Projects.jsx` (lista `FILTERS`); el estado vive en la página, no en la URL.
 
