@@ -1,23 +1,15 @@
-import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
-import { FaGithub, FaExternalLinkAlt, FaPlay } from "react-icons/fa";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useCallback, useMemo, useRef, useState } from "react";
 import PageShell from "../components/ui/PageShell";
 import PageHeader from "../components/ui/PageHeader";
 import StatsBand from "../components/ui/StatsBand";
-import Reveal from "../components/ui/Reveal";
-import Chips from "../components/ui/Chips";
-import MockFrame from "../components/ui/MockFrame";
 import ContactCta from "../components/ui/ContactCta";
 import NodeGraph from "../components/graphics/NodeGraph";
-import FaceMock from "../components/graphics/FaceMock";
-import SyncTuneMock from "../components/graphics/SyncTuneMock";
-import SiemMock from "../components/graphics/SiemMock";
-import { BTN_PRIMARY, BTN_SECONDARY, CONTAINER, EYEBROW, SECTION, toggleClass } from "../components/ui/styles";
+import ProjectMarquee from "../components/projects/ProjectMarquee";
+import ProjectDialog from "../components/projects/ProjectDialog";
+import { CONTAINER, SECTION, toggleClass } from "../components/ui/styles";
 import projects from "../data/projects";
 import { projectsGraph } from "../data/graphs";
 import useLang from "../i18n/useLang";
-import tr from "../i18n/tr";
 import useDocumentMeta from "../i18n/useDocumentMeta";
 
 const TEXT = {
@@ -34,6 +26,11 @@ const TEXT = {
     clear: "Quitar filtro",
     empty: "Ningún proyecto usa esa tecnología.",
     captureOf: (name) => `Portada de ${name}`,
+    rowLabel: "Proyectos",
+    openProject: (name) => `Ver detalle de ${name}`,
+    prev: "Proyecto anterior",
+    next: "Proyecto siguiente",
+    close: "Cerrar",
     illustration: "ilustración",
     cover: "portada",
     tryDemo: "Probar demo",
@@ -54,6 +51,11 @@ const TEXT = {
     clear: "Clear filter",
     empty: "No project uses that technology.",
     captureOf: (name) => `Cover of ${name}`,
+    rowLabel: "Projects",
+    openProject: (name) => `View details of ${name}`,
+    prev: "Previous project",
+    next: "Next project",
+    close: "Close",
     illustration: "illustration",
     cover: "cover",
     tryDemo: "Try demo",
@@ -64,10 +66,7 @@ const TEXT = {
 };
 
 // Tecnologías que se ofrecen como filtro (las más relevantes; el resto sigue visible en cada proyecto).
-const FILTERS = ["Python", "Java", "React", "React Native", "TypeScript", "FastAPI", "Spring Boot", "PostgreSQL", "Docker"];
-
-// Proyectos con maqueta propia; el resto muestra su portada.
-const MOCKS = { "detector-rostros": FaceMock, synctune: SyncTuneMock, "siem-ml": SiemMock };
+const FILTERS = ["Python", "Java", "Go", "React", "React Native", "TypeScript", "FastAPI", "Spring Boot", "PostgreSQL", "Docker"];
 
 const STATS = [
   { id: "projects", value: projects.length },
@@ -76,58 +75,7 @@ const STATS = [
   { id: "code", value: projects.filter((p) => p.repoUrl || p.repos).length },
 ];
 
-function Actions({ project, t }) {
-  const { demoUrl, repos, repoUrl } = project;
-  const external = { target: "_blank", rel: "noopener noreferrer" };
-
-  return (
-    <div className="mt-6 flex flex-col sm:flex-row sm:flex-wrap gap-3">
-      {demoUrl?.startsWith("/") && (
-        <Link to={demoUrl} className={BTN_PRIMARY}>
-          <FaPlay className="text-xs" /> {t.tryDemo}
-        </Link>
-      )}
-      {demoUrl && !demoUrl.startsWith("/") && (
-        <a href={demoUrl} {...external} className={BTN_PRIMARY}>
-          <FaExternalLinkAlt className="text-xs" /> {t.viewDemo}
-        </a>
-      )}
-      {repos ? (
-        repos.map((repo) => (
-          <a key={repo.url} href={repo.url} {...external} className={BTN_SECONDARY}>
-            <FaGithub /> {repo.label}
-          </a>
-        ))
-      ) : repoUrl ? (
-        <a href={repoUrl} {...external} className={BTN_SECONDARY}>
-          <FaGithub /> {t.viewCode}
-        </a>
-      ) : (
-        <span className="inline-flex cursor-default items-center justify-center gap-2 rounded border border-stone-700 px-5 py-3 text-sm font-semibold text-stone-500">
-          <FaGithub /> {t.repoSoon}
-        </span>
-      )}
-    </div>
-  );
-}
-
-function Visual({ project, lang, t }) {
-  const Mock = MOCKS[project.id];
-  if (Mock) return <Mock lang={lang} badge={t.illustration} />;
-  return (
-    <MockFrame title={project.id} badge={t.cover} decorative={false} flush>
-      <img
-        src={project.image}
-        alt={t.captureOf(tr(project.name, lang))}
-        loading="lazy"
-        className="block w-full aspect-[16/10] object-cover"
-      />
-    </MockFrame>
-  );
-}
-
 export default function Projects() {
-  const reduce = useReducedMotion();
   const { lang } = useLang();
   const t = TEXT[lang];
   useDocumentMeta({ title: t.metaTitle, description: t.metaDescription });
@@ -136,7 +84,32 @@ export default function Projects() {
     () => (filter ? projects.filter((p) => p.tech.includes(filter)) : projects),
     [filter],
   );
-  const total = String(projects.length).padStart(2, "0");
+  const [openId, setOpenId] = useState(null);
+  const [origin, setOrigin] = useState(null);
+  const rowRef = useRef(null);
+  const openIndex = visible.findIndex((p) => p.id === openId);
+
+  const open = useCallback((id, el) => {
+    setOrigin(el.getBoundingClientRect());
+    setOpenId(id);
+  }, []);
+  const close = useCallback(() => {
+    const id = openId;
+    setOpenId(null);
+    // El foco vuelve a la tarjeta original (no a una copia del bucle).
+    requestAnimationFrame(() => rowRef.current?.querySelector(`li:not([aria-hidden]) [data-pid="${id}"]`)?.focus());
+  }, [openId]);
+  const move = (dir) => {
+    const next = visible[openIndex + dir];
+    if (next) {
+      setOrigin(null);
+      setOpenId(next.id);
+    }
+  };
+  const selectFilter = (tech) => {
+    setFilter(tech);
+    setOpenId(null);
+  };
 
   return (
     <PageShell>
@@ -158,7 +131,7 @@ export default function Projects() {
             <button
               key={tech ?? "all"}
               type="button"
-              onClick={() => setFilter(tech)}
+              onClick={() => selectFilter(tech)}
               aria-pressed={filter === tech}
               className={toggleClass(filter === tech)}
             >
@@ -170,39 +143,24 @@ export default function Projects() {
           {filter && (
             <>
               {t.count(visible.length, projects.length)} ·{" "}
-              <button type="button" onClick={() => setFilter(null)} className="underline underline-offset-2 hover:text-stone-300">
+              <button type="button" onClick={() => selectFilter(null)} className="underline underline-offset-2 hover:text-stone-300">
                 {t.clear}
               </button>
             </>
           )}
         </p>
 
-        <div className="relative mt-12 space-y-20">
-          <AnimatePresence mode="popLayout" initial={false}>
-            {visible.map((project, i) => (
-              <motion.article
-                key={project.id}
-                layout={reduce ? false : "position"}
-                exit={reduce ? undefined : { opacity: 0, scale: 0.97 }}
-                transition={{ duration: 0.35 }}
-              >
-                <Reveal className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
-                  <div className={`min-w-0 ${i % 2 === 1 ? "lg:order-2" : ""}`}>
-                    <p className={`mb-3 ${EYEBROW}`}>
-                      {String(projects.indexOf(project) + 1).padStart(2, "0")} / {total}
-                    </p>
-                    <h2 className="text-3xl lg:text-4xl font-light leading-tight text-white">{tr(project.name, lang)}</h2>
-                    <p className="mt-4 leading-relaxed text-stone-400">{tr(project.description, lang)}</p>
-                    <Chips items={project.tech} lang={lang} className="mt-4" />
-                    <Actions project={project} t={t} />
-                  </div>
-                  <div className="min-w-0">
-                    <Visual project={project} lang={lang} t={t} />
-                  </div>
-                </Reveal>
-              </motion.article>
-            ))}
-          </AnimatePresence>
+        <div ref={rowRef} className="-mx-6 mt-10">
+          {visible.length > 0 && (
+            <ProjectMarquee
+              projects={visible}
+              lang={lang}
+              paused={openId !== null}
+              onOpen={open}
+              openLabel={t.openProject}
+              label={t.rowLabel}
+            />
+          )}
         </div>
 
         {visible.length === 0 && <p className="mt-10 text-center text-stone-500">{t.empty}</p>}
@@ -211,6 +169,19 @@ export default function Projects() {
       <div className={SECTION}>
         <ContactCta />
       </div>
+
+      {openIndex >= 0 && (
+        <ProjectDialog
+          project={visible[openIndex]}
+          index={openIndex}
+          count={visible.length}
+          origin={origin}
+          lang={lang}
+          t={t}
+          onClose={close}
+          onMove={move}
+        />
+      )}
     </PageShell>
   );
 }

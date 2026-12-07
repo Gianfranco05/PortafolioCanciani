@@ -879,3 +879,9 @@ feat/sdd-opsx-visibilidad → (ninguna) ✅
 docs/agents-md-actualizacion → nivel3-arquitectura ✅
 docs/readme-actualizacion → (ninguna) ✅
 ```
+
+---
+
+## ✅ Proyectos en fila en movimiento (change `proyectos-carrusel`)
+
+La página de Proyectos pasa de bloques apilados a una fila de tarjetas chicas en movimiento continuo (ícono, nombre y tecnologías). Al pasar el cursor la fila se frena y la tarjeta se agranda; al hacer clic se abre el detalle en una ventana con el fondo difuminado, sin cambiar de ruta. Incluye botón de pausa y soporte de movimiento reducido.

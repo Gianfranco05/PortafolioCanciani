@@ -45,7 +45,7 @@ npm run lint     # ESLint
 | Ruta | Página | Descripción |
 |---|---|---|
 | `/` | Home | Presentación con grafo de tecnologías, cifras, proyectos destacados, forma de trabajo, skills, demos del Lab, CV y contacto |
-| `/projects` | Projects | 7 proyectos con stack, repos y demos |
+| `/projects` | Projects | 8 proyectos con stack, repos y demos |
 | `/experience` | Experience | Experiencia laboral (docencia y tutoría) |
 | `/lab` | Lab | Índice de demos interactivas |
 | `/lab/facetrack` | FaceTrackDemo | Detección facial, landmarks, parpadeo y liveness con la webcam o una foto |
