@@ -1,6 +1,17 @@
 // name y description son bilingües ({ es, en }); se resuelven con tr() según el idioma activo.
 const projects = [
   {
+    id: "active-stack",
+    name: "Active Stack",
+    description: {
+      es: "Proyecto en equipo del que formo parte: un instalador en Go (un único binario con interfaz de terminal) que prepara agentes de IA como Claude Code, Codex, OpenCode y Antigravity para trabajar con una metodología guiada por especificaciones (explorar, proponer, aplicar, verificar y archivar), a partir de un catálogo de módulos instalables y actualizables. Entre mis aportes están las reglas de permisos para los agentes y el trabajo sobre evidencia verificable de lo que ejecutan.",
+      en: "A team project I'm part of: a Go installer (a single binary with a terminal UI) that prepares AI agents such as Claude Code, Codex, OpenCode and Antigravity to work with a spec-driven methodology (explore, propose, apply, verify and archive), from a catalog of installable, updatable modules. My contributions include the permission rules for the agents and work on verifiable evidence of what they run.",
+    },
+    tech: ["Go", "Bubbletea", "CLI", "Claude Code", "Codex", "OpenCode", "OpenSpec"],
+    image: "/images/active-stack.svg",
+    repoUrl: "https://github.com/Group-Active-IA/active-stack",
+  },
+  {
     id: "detector-rostros",
     name: { es: "FaceTrack — Reconocimiento Facial", en: "FaceTrack — Face Recognition" },
     description: {

@@ -51,7 +51,7 @@ mi-portafolio/
     ├── App.jsx                   # Router + Layout (Navbar + Footer + ErrorBoundary + lazy routes)
     ├── index.css                 # @import "tailwindcss" + skip-link + scrollbar estilos
     ├── data/
-    │   ├── projects.js           # 7 proyectos con datos reales
+    │   ├── projects.js           # 8 proyectos con datos reales
     │   ├── experience.js         # 2 roles de experiencia laboral
     │   ├── lab.js                # Demos del Lab (usado por Lab.jsx y el Inicio)
     │   ├── home.js               # Textos y datos del Inicio (cifras derivadas, nodos del grafo, ciclo de trabajo)
@@ -86,7 +86,7 @@ mi-portafolio/
     │   └── useScrollToTop.js     # Custom hook: scroll to top al cambiar de ruta
     └── pages/
         ├── Home.jsx              # Compone las secciones de components/home/ y PaperSection
-        ├── Projects.jsx          # 7 proyectos en bloques alternados, con filtro por tecnología
+        ├── Projects.jsx          # Fila de tarjetas en movimiento (8 proyectos) con filtro por tecnología y ventana de detalle
         ├── Experience.jsx        # Timeline de experiencia laboral (docencia y tutoría)
         ├── Lab.jsx               # Índice de demos interactivas (datos en src/data/lab.js)
         ├── lab/FaceTrackDemo.jsx # Demo MediaPipe: landmarks, parpadeo, liveness (webcam o foto)
@@ -170,6 +170,7 @@ src/main.jsx
 - **Estética común**: toda página usa `PageShell` (fondo con grilla) y las demos usan `DemoLayout`. Encabezados con `PageHeader`; paneles con `Window`; grillas de celdas con `CELLS` + clase `surface`; botones, rótulos y campos desde `components/ui/styles.js`. Reutilizar esas piezas antes de crear clases nuevas. Un título chico (`h2`/`h3`) lleva la clase `ui-label` para que el modo papel no lo pase a letra manuscrita.
 - **Terminal**: nuevos comandos van en el `switch` de `HiddenTerminal.jsx` y en `COMMANDS` (autocompletar); todo texto en el diccionario `TEXT` ES/EN.
 - **Filtro de proyectos**: chips por tecnología en `Projects.jsx` (lista `FILTERS`); el estado vive en la página, no en la URL.
+- **Proyectos**: `components/projects/` — `ProjectMarquee` (pista `project-row` movida con requestAnimationFrame, listado duplicado, ~40 px/s, quieta si cabe o con movimiento reducido; pausa con hover, foco y ventana abierta; la rueda del mouse la acelera a ~560 px/s y fija el sentido), `ProjectCard` (tarjeta mínima; las copias llevan `aria-hidden` y `tabIndex=-1`) y `ProjectDialog` (modal en portal, fondo difuminado, foco atrapado, Esc/fondo/flechas). Estilos `project-*` en `index.css`.
 
 ### Próximos Pasos Conocidos (Backlog)
 

@@ -1,0 +1,27 @@
+<svg viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Active Stack">
+  <defs>
+    <linearGradient id="grad-active-stack" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#c9c2b3"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+    <radialGradient id="glow-active-stack" cx="50%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#c9c2b3" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#c9c2b3" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots-active-stack" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="1.5" cy="1.5" r="1.5" fill="#ffffff" opacity="0.06"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="450" fill="#0c0a09"/>
+  <rect width="800" height="450" fill="url(#dots-active-stack)"/>
+  <rect width="800" height="450" fill="url(#glow-active-stack)"/>
+  <circle cx="400" cy="185" r="88" fill="#c9c2b3" opacity="0.10"/>
+  <circle cx="400" cy="185" r="60" fill="none" stroke="url(#grad-active-stack)" stroke-width="1.5" opacity="0.55"/>
+  <g transform="translate(400 185)" opacity="0.95" fill="none" stroke="white" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M0-46 48-22 0 2-48-22z"/>
+    <path d="M-48 2 0 26 48 2"/>
+    <path d="M-48 26 0 50 48 26"/>
+  </g>
+  <text x="400" y="372" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="26" fill="#f7f5f0"><tspan x="400" dy="0">Active Stack</tspan><tspan x="400" dy="34">Harness para agentes de IA</tspan></text>
+  <rect x="376" y="420" width="48" height="4" rx="2" fill="url(#grad-active-stack)"/>
+</svg>

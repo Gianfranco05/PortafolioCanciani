@@ -118,6 +118,164 @@ body::before {
   left: 125%;
 }
 
+/* Proyectos: fila de tarjetas en movimiento y ventana de detalle */
+.project-marquee {
+  overflow: hidden;
+  padding-block: 1.75rem;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+.project-marquee.is-still {
+  display: flex;
+  justify-content: safe center;
+}
+.project-row {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+.project-marquee.is-still .project-row {
+  width: auto;
+}
+.project-slot {
+  display: flex;
+  flex: none;
+  width: 220px;
+  margin-right: 16px;
+}
+.project-card {
+  --x: 50%;
+  --y: 50%;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--color-stone-700) 70%, transparent);
+  border-radius: 0.5rem;
+  background-color: var(--color-stone-900);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s, box-shadow 0.25s;
+}
+.project-card:hover,
+.project-card:focus-visible {
+  z-index: 5;
+  transform: scale(1.07);
+  border-color: var(--color-stone-300);
+  box-shadow: 0 18px 40px -14px rgb(0 0 0 / 0.75);
+}
+html[data-theme="paper"] .project-card:hover,
+html[data-theme="paper"] .project-card:focus-visible {
+  box-shadow: 0 16px 30px -14px rgb(60 45 15 / 0.5);
+}
+.project-card:focus-visible {
+  outline: 2px solid var(--color-stone-100);
+  outline-offset: 2px;
+}
+.project-card-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 8 / 3;
+  object-fit: cover;
+  object-position: top;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-stone-700) 70%, transparent);
+}
+.project-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+}
+.project-card-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--color-white);
+}
+.project-card-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: auto;
+}
+.project-chip {
+  border: 1px solid color-mix(in srgb, var(--color-stone-700) 70%, transparent);
+  border-radius: 0.25rem;
+  padding: 0.15rem 0.4rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.65rem;
+  color: var(--color-stone-400);
+}
+.project-chip-more {
+  color: var(--color-stone-500);
+}
+.project-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: color-mix(in srgb, var(--color-stone-950) 62%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.project-dialog {
+  width: 100%;
+  max-width: 1040px;
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  border: 1px solid var(--color-stone-600);
+  border-radius: 0.5rem;
+  background-color: var(--color-stone-900);
+  box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.7);
+}
+.project-dialog-bar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background-color: var(--color-stone-900);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-stone-700) 70%, transparent);
+}
+.project-dialog-bar button {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+.project-dialog-body {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  padding: 1rem;
+}
+.project-dialog-body > * {
+  animation: project-fade 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes project-fade {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@media (min-width: 768px) {
+  .project-overlay { padding: 1rem; }
+  .project-dialog-body {
+    grid-template-columns: 1fr 1.05fr;
+    gap: 2rem;
+    padding: 1.5rem;
+  }
+}
+@media (max-width: 767px) {
+  .project-overlay { padding: 0.5rem; }
+  .project-dialog { max-height: calc(100dvh - 1rem); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .btn-shine::after {
     transition: none;
@@ -290,6 +448,16 @@ html[data-theme="paper"] .surface {
   .scan-line,
   .flow-sweep {
     display: none;
+  }
+  .project-card:hover,
+  .project-card:focus-visible {
+    transform: none;
+  }
+  .project-dialog-body > * {
+    animation: none;
+  }
+  .project-marquee {
+    overflow-x: auto;
   }
   .marquee-track,
   .wave-bar,
